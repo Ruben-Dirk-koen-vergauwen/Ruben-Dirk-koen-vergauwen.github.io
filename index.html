@@ -1,163 +1,138 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🎁 Ruben’s Wishlist</title>
   <style>
-    :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #1e293b;
-      --accent: #3b82f6;
-      --accent-light: #e0f2fe;
-      --shadow: rgba(0, 0, 0, 0.07);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: "Inter", system-ui, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      min-height: 100vh;
-      padding: 40px 20px;
-    }
-
-    .container {
-      max-width: 800px;
-      width: 100%;
-      background: var(--card);
-      padding: 30px;
-      border-radius: 20px;
-      box-shadow: 0 8px 25px var(--shadow);
-      animation: fadeIn 0.8s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    h1 {
-      text-align: center;
-      font-size: 2rem;
-      margin-bottom: 25px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    th, td {
-      padding: 14px 10px;
-      text-align: left;
-    }
-
-    th {
-      border-bottom: 2px solid var(--accent);
-      background: var(--accent-light);
-    }
-
-    tr {
-      border-bottom: 1px solid #e2e8f0;
-      transition: background 0.3s ease;
-    }
-
-    tr:hover {
-      background-color: #f8fafc;
-    }
-
-    td a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    td a:hover {
-      text-decoration: underline;
-    }
-
-    input[type="checkbox"] {
-      transform: scale(1.3);
-      accent-color: var(--accent);
-    }
-
-    tr.checked {
-      opacity: 0.6;
-      text-decoration: line-through;
-    }
-
-    footer {
-      text-align: center;
-      margin-top: 25px;
-      font-size: 0.9rem;
-      color: #64748b;
-    }
+    body{font-family:Inter,system-ui,sans-serif;background:#f1f5f9;color:#1e293b;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:40px 20px;}
+    .container{background:#fff;max-width:850px;width:100%;padding:30px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.08);}
+    table{width:100%;border-collapse:collapse;}
+    th,td{padding:12px 8px;text-align:left;}
+    th{background:#e0f2fe;border-bottom:2px solid #3b82f6;}
+    tr{border-bottom:1px solid #e2e8f0;}
+    tr.claimed{opacity:.6;}
+    .claim-btn{background:#3b82f6;color:#fff;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;}
+    .claim-btn:disabled{background:#9ca3af;cursor:not-allowed;}
+    .auth-box{margin-bottom:25px;text-align:center;}
+    input{padding:8px;margin:4px;border:1px solid #cbd5e1;border-radius:6px;}
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>🎁 My Wishlist</h1>
-    <table>
-      <thead>
-        <tr>
-          <th>✔</th>
-          <th>Gift Name</th>
-          <th>Link</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><input type="checkbox" id="item1"></td>
-          <td><label for="item1">Noise-cancelling headphones</label></td>
-          <td><a href="https://example.com/headphones" target="_blank">View</a></td>
-          <td>Over-ear, wireless, preferably Sony or Bose</td>
-        </tr>
-        <tr>
-          <td><input type="checkbox" id="item2"></td>
-          <td><label for="item2">Fountain pen set</label></td>
-          <td><a href="https://example.com/pen" target="_blank">View</a></td>
-          <td>High-quality metal body pen with ink refills</td>
-        </tr>
-        <tr>
-          <td><input type="checkbox" id="item3"></td>
-          <td><label for="item3">Books: Dune, The Martian</label></td>
-          <td><a href="https://example.com/books" target="_blank">View</a></td>
-          <td>Paperback editions preferred</td>
-        </tr>
-        <tr>
-          <td><input type="checkbox" id="item4"></td>
-          <td><label for="item4">Comfy hoodie</label></td>
-          <td></td>
-          <td>Soft material, neutral color (gray or navy)</td>
-        </tr>
-        <tr>
-          <td><input type="checkbox" id="item5"></td>
-          <td><label for="item5">LEGO Star Wars set</label></td>
-          <td><a href="https://example.com/lego" target="_blank">View</a></td>
-          <td>Anything from the Mandalorian series</td>
-        </tr>
-      </tbody>
-    </table>
+<div class="container">
+  <h1 style="text-align:center;">🎁 Ruben’s Wishlist</h1>
 
-    <footer>Made with ❤️ by Ruben</footer>
+  <div class="auth-box" id="authBox">
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+    <button id="signUpBtn">Sign Up</button>
+    <button id="signInBtn">Sign In</button>
+    <button id="signOutBtn" style="display:none;">Sign Out</button>
   </div>
 
-  <script>
-    // Simple local toggle (for preview)
-    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
-    checkboxes.forEach(box => {
-      box.addEventListener('change', () => {
-        box.closest('tr').classList.toggle('checked', box.checked);
-      });
+  <table id="wishlist">
+    <thead>
+      <tr><th>Gift</th><th>Link</th><th>Description</th><th>Claimed By</th><th>Action</th></tr>
+    </thead>
+    <tbody id="giftList"></tbody>
+  </table>
+</div>
+
+<script type="module">
+  // --- Firebase SDK imports ---
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+           signOut, sendEmailVerification, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+  import { getFirestore, collection, doc, getDocs, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  // --- Your Firebase config (replace these placeholders) ---
+  const firebaseConfig = {
+apiKey: "AIzaSyBDd3LjeOuorEDAfjZEkJfcxF3gqJJBnmc",
+  authDomain: "wishlist-76d81.firebaseapp.com",
+  databaseURL: "https://wishlist-76d81-default-rtdb.europe-west1.firebasedatabase.app"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // --- Gift data (static list for now) ---
+  const gifts = [
+    {id:"headphones", name:"Noise-cancelling headphones", link:"https://example.com/headphones", desc:"Over-ear wireless, Sony or Bose"},
+    {id:"pen", name:"Fountain pen set", link:"https://example.com/pen", desc:"Metal body pen with ink refills"},
+    {id:"books", name:"Books: Dune & The Martian", link:"https://example.com/books", desc:"Paperback editions preferred"}
+  ];
+
+  const tbody = document.getElementById("giftList");
+
+  // Render gifts
+  function renderGifts(claims={}) {
+    tbody.innerHTML="";
+    gifts.forEach(g=>{
+      const c = claims[g.id];
+      const tr=document.createElement("tr");
+      if(c) tr.classList.add("claimed");
+      tr.innerHTML = `
+        <td>${g.name}</td>
+        <td><a href="${g.link}" target="_blank">View</a></td>
+        <td>${g.desc}</td>
+        <td class="claimer">${c ? c.claimedBy : ""}</td>
+        <td><button class="claim-btn" ${c?"disabled":""} data-id="${g.id}">${c?"Claimed":"Claim"}</button></td>`;
+      tbody.appendChild(tr);
     });
-  </script>
+  }
+
+  // Real-time Firestore listener
+  const claimsRef = collection(db, "claims");
+  onSnapshot(claimsRef, snap=>{
+    const claims={};
+    snap.forEach(doc=>claims[doc.id]=doc.data());
+    renderGifts(claims);
+  });
+
+  // Auth buttons
+  document.getElementById("signUpBtn").onclick = async ()=>{
+    const email=emailInput.value,password=passwordInput.value;
+    try{
+      const cred=await createUserWithEmailAndPassword(auth,email,password);
+      await sendEmailVerification(cred.user);
+      alert("Verification email sent. Please verify before claiming gifts.");
+    }catch(err){alert(err.message);}
+  };
+
+  document.getElementById("signInBtn").onclick = ()=>signInWithEmailAndPassword(auth,emailInput.value,passwordInput.value).catch(e=>alert(e.message));
+  document.getElementById("signOutBtn").onclick = ()=>signOut(auth);
+
+  const emailInput=document.getElementById("email");
+  const passwordInput=document.getElementById("password");
+
+  // Handle auth state changes
+  onAuthStateChanged(auth,user=>{
+    const outBtn=document.getElementById("signOutBtn");
+    if(user){
+      document.getElementById("signUpBtn").style.display="none";
+      document.getElementById("signInBtn").style.display="none";
+      outBtn.style.display="inline-block";
+    }else{
+      document.getElementById("signUpBtn").style.display="inline-block";
+      document.getElementById("signInBtn").style.display="inline-block";
+      outBtn.style.display="none";
+    }
+  });
+
+  // Claim button listener (delegated)
+  tbody.addEventListener("click",async e=>{
+    const btn=e.target.closest(".claim-btn");
+    if(!btn) return;
+    const user=auth.currentUser;
+    if(!user){alert("Sign in first.");return;}
+    if(!user.emailVerified){alert("Please verify your email first.");return;}
+
+    const id=btn.dataset.id;
+    try{
+      await setDoc(doc(db,"claims",id),{claimedBy:user.email,ts:Date.now()});
+    }catch(err){alert(err.message);}
+  });
+</script>
+</body>
+</html>
