@@ -23,10 +23,15 @@
   <h1 style="text-align:center;">🎁 Ruben’s Wishlist</h1>
 
   <div class="auth-box" id="authBox">
-    <input type="email" id="email" placeholder="Email">
-    <input type="password" id="password" placeholder="Password">
-    <button id="signInBtn">Sign In</button>
-    <button id="signOutBtn" style="display:none;">Sign Out</button>
+    <div id="signInFields">
+      <input type="email" id="email" placeholder="Email">
+      <input type="password" id="password" placeholder="Password">
+      <button id="signInBtn">Sign In</button>
+    </div>
+    <div id="userInfo" style="display:none;">
+      Signed in as <span id="userEmail"></span>
+      <button id="signOutBtn">Sign Out</button>
+    </div>
   </div>
 
   <table id="wishlist">
@@ -60,7 +65,7 @@
   const db = getFirestore(app);
 
   // --- Whitelist of allowed emails ---
-  const whitelist = ["suzanna.vogel@telenet.be","rubenvergauwen@gmail.com"];
+  const whitelist = ["Suzanna.vogel@telenet.be","rubenvergauwen@gmail.com"];
 
   // --- Gift data ---
   const gifts = [
@@ -70,20 +75,25 @@
   ];
 
   const tbody = document.getElementById("giftList");
+  let currentClaims = {};
 
   function renderGifts(claims={}) {
+    currentClaims = claims;
     const user = auth.currentUser;
-    tbody.innerHTML="";
+    tbody.innerHTML = "";
+
     gifts.forEach(g=>{
       const c = claims[g.id];
-      const tr=document.createElement("tr");
+      const tr = document.createElement("tr");
       const canUnclaim = c && user && user.email === c.claimedBy;
+
       if(c) tr.classList.add("claimed");
+
       tr.innerHTML = `
         <td>${g.name}</td>
         <td><a href="${g.link}" target="_blank">View</a></td>
         <td>${g.desc}</td>
-        <td class="claimer">${c ? c.claimedBy : ""}</td>
+        <td class="claimer">${user ? (c ? c.claimedBy : "") : ""}</td>
         <td>
           <button class="claim-btn" 
                   data-id="${g.id}" 
@@ -116,13 +126,20 @@
 
   onAuthStateChanged(auth,user=>{
     const outBtn=document.getElementById("signOutBtn");
+    const userInfo = document.getElementById("userInfo");
+    const signInFields = document.getElementById("signInFields");
+    const userEmailSpan = document.getElementById("userEmail");
+
     if(user){
-      document.getElementById("signInBtn").style.display="none";
-      outBtn.style.display="inline-block";
-    }else{
-      document.getElementById("signInBtn").style.display="inline-block";
-      outBtn.style.display="none";
+      signInFields.style.display = "none";
+      userInfo.style.display = "block";
+      userEmailSpan.textContent = user.email;
+    } else {
+      signInFields.style.display = "block";
+      userInfo.style.display = "none";
     }
+
+    renderGifts(currentClaims);
   });
 
   // --- Claim / Unclaim button handler ---
@@ -146,7 +163,7 @@
       } catch(err){
         alert("Failed to send verification email: "+err.message);
       }
-      return; // stop until verified
+      return;
     }
 
     // Whitelist check
