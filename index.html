@@ -192,6 +192,7 @@ tbody.addEventListener("click",async e=>{
   if(!docSnap.exists()) return;
   const data = docSnap.data();
 
+  // --- Claim/Unclaim ---
   if(isFriend(user.email) && btn.classList.contains("claim-btn")){
     if(!user.emailVerified){
       try{await sendEmailVerification(user); alert("Verify your email first.");}catch(err){alert(err.message);}
@@ -210,6 +211,7 @@ tbody.addEventListener("click",async e=>{
     location.reload();
   }
 
+  // --- Delete ---
   if(btn.classList.contains("delete-btn")){
     if(user.email.toLowerCase() !== data.addedBy.toLowerCase()){
       alert("Cannot delete"); return;
