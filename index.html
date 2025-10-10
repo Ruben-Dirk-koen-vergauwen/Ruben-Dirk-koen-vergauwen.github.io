@@ -116,12 +116,14 @@ function renderGifts(giftsArray){
     let canClaim = false;
     let canDelete = false;
 
-    // Owner sees all gifts
+    // ✅ OWNER: only see own gifts
     if(isOwner(user.email)){
-      showRow = true;
-      canDelete = (userEmailLower === addedByLower);
+      if(addedByLower === userEmailLower){
+        showRow = true;
+        canDelete = true;
+      }
     } 
-    // Friends see all gifts from friends and owner
+    // ✅ FRIENDS: see all gifts from owner and other friends
     else if(isFriend(user.email)){
       if(isOwner(data.addedBy) || isFriend(data.addedBy)){
         showRow = true;
