@@ -18,6 +18,7 @@ tr.claimed{opacity:.6;}
 .auth-box{margin-bottom:25px;text-align:center;}
 input{padding:8px;margin:4px;border:1px solid #cbd5e1;border-radius:6px;}
 #addGiftForm{margin-top:15px;}
+.hidden{display:none;}
 </style>
 </head>
 <body>
@@ -50,7 +51,7 @@ input{padding:8px;margin:4px;border:1px solid #cbd5e1;border-radius:6px;}
       <th>Link</th>
       <th>Description</th>
       <th>Added By</th>
-      <th>Claimed By</th>
+      <th id="claimedByHeader">Claimed By</th>
       <th>Action</th>
     </tr>
   </thead>
@@ -66,12 +67,10 @@ import { getFirestore, collection, doc, onSnapshot, setDoc, getDoc, deleteDoc, s
 const firebaseConfig = {
   apiKey: "AIzaSyBDd3LjeOuorEDAfjZEkJfcxF3gqJJBnmc",
   authDomain: "wishlist-76d81.firebaseapp.com",
-  databaseURL: "https://wishlist-76d81-default-rtdb.europe-west1.firebasedatabase.app",
   projectId: "wishlist-76d81",
   storageBucket: "wishlist-76d81.appspot.com",
   messagingSenderId: "981931351135",
-  appId: "1:981931351135:web:5fb12021eff67f789c0fea",
-  measurementId: "G-NX1LNPV9PR"
+  appId: "1:981931351135:web:5fb12021eff67f789c0fea"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -88,8 +87,8 @@ function isFriend(email){
 }
 
 const tbody = document.getElementById("giftList");
+const claimedHeader = document.getElementById("claimedByHeader");
 
-// Ensure verified
 async function ensureVerified(user){
   if(!user.emailVerified){
     try{
@@ -103,11 +102,17 @@ async function ensureVerified(user){
   }
 }
 
-// Render gifts
 function renderGifts(giftsArray){
   const user = auth.currentUser;
   if(!user) return; 
   const userEmailLower = user.email.toLowerCase();
+
+  // Hide or show the "Claimed By" column depending on the user
+  if(isOwner(user.email)){
+    claimedHeader.classList.add("hidden");
+  } else {
+    claimedHeader.classList.remove("hidden");
+  }
 
   tbody.innerHTML = "";
   giftsArray.forEach(data=>{
@@ -116,14 +121,14 @@ function renderGifts(giftsArray){
     let canClaim = false;
     let canDelete = false;
 
-    // ✅ OWNER: only see own gifts
+    // 👑 Owner: only own gifts, no claimed column
     if(isOwner(user.email)){
       if(addedByLower === userEmailLower){
         showRow = true;
         canDelete = true;
       }
     } 
-    // ✅ FRIENDS: see all gifts from owner and other friends
+    // 🧑‍🤝‍🧑 Friends: see all gifts from owner & other friends
     else if(isFriend(user.email)){
       if(isOwner(data.addedBy) || isFriend(data.addedBy)){
         showRow = true;
@@ -148,14 +153,14 @@ function renderGifts(giftsArray){
       <td>${data.link ? `<a href="${data.link}" target="_blank">View</a>` : ""}</td>
       <td>${data.desc}</td>
       <td>${data.addedBy}</td>
-      <td>${data.claimedBy || ""}</td>
+      ${isOwner(user.email) ? "" : `<td>${data.claimedBy || ""}</td>`}
       <td class="action-cell">${claimBtnHTML}${deleteBtnHTML}</td>
     `;
     tbody.appendChild(tr);
   });
 }
 
-// Firestore listener
+// Live Firestore listener
 const giftsRef = collection(db,"gifts");
 onSnapshot(giftsRef,snap=>{
   const giftsArray=[];
@@ -209,7 +214,7 @@ document.getElementById("addGiftBtn").onclick = async ()=>{
   location.reload();
 };
 
-// Claim / Delete
+// Claim/Delete actions
 tbody.addEventListener("click",async e=>{
   const btn = e.target.closest("button");
   if(!btn) return;
