@@ -59,7 +59,7 @@ input{padding:8px;margin:4px;border:1px solid #cbd5e1;border-radius:6px;}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, sendEmailVerification, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 import { getFirestore, collection, doc, onSnapshot, setDoc, getDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
 // Firebase config
@@ -93,7 +93,7 @@ const tbody = document.getElementById("giftList");
 // --- Render gifts ---
 function renderGifts(giftsArray){
   const user = auth.currentUser;
-  if(!user) return; // nothing if not logged in
+  if(!user) return; 
   const userEmailLower = user.email.toLowerCase();
 
   tbody.innerHTML = "";
@@ -105,20 +105,17 @@ function renderGifts(giftsArray){
     let canDelete = false;
 
     if(isOwner(user.email)){
-      // Owner sees only gifts they added
       if(userEmailLower === addedByLower){
         showRow = true;
         canDelete = true;
       }
     } else if(isFriend(user.email)){
-      // Friend sees gifts added by owner or themselves
       const addedByOwner = isOwner(data.addedBy);
       const addedBySelf = userEmailLower === addedByLower;
       if(addedByOwner || addedBySelf){
         showRow = true;
-        // Actions
-        if(!data.claimedBy) canClaim = true; // can claim unclaimed
-        canDelete = addedBySelf; // can delete only self-added
+        canClaim = (!data.claimedBy || data.claimedBy.toLowerCase() === userEmailLower);
+        canDelete = addedBySelf;
       }
     }
 
@@ -127,19 +124,20 @@ function renderGifts(giftsArray){
     const tr = document.createElement("tr");
     if(data.claimedBy) tr.classList.add("claimed");
 
-    let html = `
+    const claimBtnHTML = canClaim
+      ? `<button class="claim-btn" data-id="${data.id}">${data.claimedBy && data.claimedBy.toLowerCase() === userEmailLower ? "Unclaim" : "Claim"}</button>`
+      : "";
+
+    const deleteBtnHTML = canDelete ? `<button class="delete-btn" data-id="${data.id}">Delete</button>` : "";
+
+    tr.innerHTML = `
       <td>${data.name}</td>
       <td>${data.link ? `<a href="${data.link}" target="_blank">View</a>` : ""}</td>
       <td>${data.desc}</td>
       <td>${data.addedBy}</td>
+      <td>${data.claimedBy || ""}</td>
+      <td>${claimBtnHTML}${deleteBtnHTML}</td>
     `;
-    html += `<td>${data.claimedBy || ""}</td>`;
-    html += `<td>
-      ${canClaim ? `<button class="claim-btn" data-id="${data.id}">${data.claimedBy ? "Unclaim" : "Claim"}</button>` : ""}
-      ${canDelete ? `<button class="delete-btn" data-id="${data.id}">Delete</button>` : ""}
-    </td>`;
-
-    tr.innerHTML = html;
     tbody.appendChild(tr);
   });
 }
@@ -209,25 +207,22 @@ tbody.addEventListener("click",async e=>{
   const data = docSnap.data();
   const userEmailLower = user.email.toLowerCase();
 
-  // Claim
   if(btn.classList.contains("claim-btn")){
     if(!data.claimedBy){
       await setDoc(docRef,{...data,claimedBy:user.email});
-    } else if(data.claimedBy.toLowerCase()===userEmailLower){
+    } else if(data.claimedBy.toLowerCase() === userEmailLower){
       await setDoc(docRef,{...data,claimedBy:""});
     } else {
-      alert("Already claimed by someone else");
+      alert("Cannot claim, already claimed");
     }
     location.reload();
-  }
-
-  // Delete
-  if(btn.classList.contains("delete-btn")){
-    if(userEmailLower !== data.addedBy.toLowerCase()){
-      alert("Cannot delete this gift"); return;
+  } else if(btn.classList.contains("delete-btn")){
+    if(data.addedBy.toLowerCase() === userEmailLower){
+      await deleteDoc(docRef);
+      location.reload();
+    } else {
+      alert("Cannot delete: not owner");
     }
-    await deleteDoc(docRef);
-    location.reload();
   }
 });
 </script>
