@@ -82,7 +82,6 @@ const db = getFirestore(app);
 const ownerEmail = "rubenvergauwen@gmail.com";
 const whitelist = ["Suzanna.vogel@telenet.be","rubenvergauwen@gmail.com"];
 
-// Case-insensitive role checks
 function isOwner(email){ return email && email.toLowerCase() === ownerEmail.toLowerCase(); }
 function isFriend(email){ 
   if(!email) return false; 
@@ -94,18 +93,36 @@ const tbody = document.getElementById("giftList");
 // --- Render gifts ---
 function renderGifts(giftsArray){
   const user = auth.currentUser;
+  if(!user) return; // nothing if not logged in
+  const userEmailLower = user.email.toLowerCase();
+
   tbody.innerHTML = "";
   giftsArray.forEach(data=>{
-    if(!user){
-      if(!data.ownerVisible) return;
-    } else if(isOwner(user.email)){
-      if(!data.ownerVisible && !isOwner(data.addedBy)) return;
+    const addedByLower = data.addedBy.toLowerCase();
+
+    let showRow = false;
+    let canClaim = false;
+    let canDelete = false;
+
+    if(isOwner(user.email)){
+      // Owner sees only gifts they added
+      if(userEmailLower === addedByLower){
+        showRow = true;
+        canDelete = true;
+      }
     } else if(isFriend(user.email)){
-      if(!data.ownerVisible && !isFriend(data.addedBy)) return;
+      // Friend sees gifts added by owner or themselves
+      const addedByOwner = isOwner(data.addedBy);
+      const addedBySelf = userEmailLower === addedByLower;
+      if(addedByOwner || addedBySelf){
+        showRow = true;
+        // Actions
+        if(!data.claimedBy) canClaim = true; // can claim unclaimed
+        canDelete = addedBySelf; // can delete only self-added
+      }
     }
 
-    const canUnclaim = data.claimedBy && user && isFriend(user.email) && user.email.toLowerCase() === data.claimedBy.toLowerCase();
-    const canDelete = user && user.email.toLowerCase() === data.addedBy.toLowerCase();
+    if(!showRow) return;
 
     const tr = document.createElement("tr");
     if(data.claimedBy) tr.classList.add("claimed");
@@ -116,16 +133,11 @@ function renderGifts(giftsArray){
       <td>${data.desc}</td>
       <td>${data.addedBy}</td>
     `;
-
-    if(user && isFriend(user.email)){
-      html += `<td>${data.claimedBy || ""}</td>`;
-      html += `<td>
-        ${data.claimedBy ? (canUnclaim ? `<button class="claim-btn" data-id="${data.id}">Unclaim</button>` : "Claimed") : `<button class="claim-btn" data-id="${data.id}">Claim</button>`}
-        ${canDelete ? `<button class="delete-btn" data-id="${data.id}">Delete</button>` : ""}
-      </td>`;
-    } else if(user && isOwner(user.email)){
-      html += `<td></td><td>${canDelete ? `<button class="delete-btn" data-id="${data.id}">Delete</button>` : ""}</td>`;
-    }
+    html += `<td>${data.claimedBy || ""}</td>`;
+    html += `<td>
+      ${canClaim ? `<button class="claim-btn" data-id="${data.id}">${data.claimedBy ? "Unclaim" : "Claim"}</button>` : ""}
+      ${canDelete ? `<button class="delete-btn" data-id="${data.id}">Delete</button>` : ""}
+    </td>`;
 
     tr.innerHTML = html;
     tbody.appendChild(tr);
@@ -178,9 +190,8 @@ document.getElementById("addGiftBtn").onclick = async ()=>{
   await setDoc(newGiftRef,{
     id, name, link, desc,
     addedBy:user.email,
-    ownerVisible:isOwner(user.email),
-    claimedBy:"",
-    timestamp:serverTimestamp()
+    timestamp:serverTimestamp(),
+    claimedBy:""
   });
   location.reload();
 };
@@ -196,27 +207,24 @@ tbody.addEventListener("click",async e=>{
   const docSnap = await getDoc(docRef);
   if(!docSnap.exists()) return;
   const data = docSnap.data();
+  const userEmailLower = user.email.toLowerCase();
 
-  // Claim/Unclaim
-  if(isFriend(user.email) && btn.classList.contains("claim-btn")){
-    if(!user.emailVerified){
-      try{await sendEmailVerification(user); alert("Verify your email first.");}catch(err){alert(err.message);}
-      return;
-    }
-    if(data.claimedBy && data.claimedBy.toLowerCase()===user.email.toLowerCase()){
-      await setDoc(docRef,{...data,claimedBy:""});
-    } else if(!data.claimedBy){
+  // Claim
+  if(btn.classList.contains("claim-btn")){
+    if(!data.claimedBy){
       await setDoc(docRef,{...data,claimedBy:user.email});
+    } else if(data.claimedBy.toLowerCase()===userEmailLower){
+      await setDoc(docRef,{...data,claimedBy:""});
     } else {
-      alert("Already claimed");
+      alert("Already claimed by someone else");
     }
     location.reload();
   }
 
   // Delete
   if(btn.classList.contains("delete-btn")){
-    if(user.email.toLowerCase() !== data.addedBy.toLowerCase()){
-      alert("Cannot delete"); return;
+    if(userEmailLower !== data.addedBy.toLowerCase()){
+      alert("Cannot delete this gift"); return;
     }
     await deleteDoc(docRef);
     location.reload();
