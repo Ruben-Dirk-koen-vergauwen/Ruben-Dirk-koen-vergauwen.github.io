@@ -1,26 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🎁 Ruben’s Wishlist</title>
-  <style>
-    body{font-family:Inter,system-ui,sans-serif;background:#f1f5f9;color:#1e293b;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:40px 20px;}
-    .container{background:#fff;max-width:850px;width:100%;padding:30px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.08);}
-    table{width:100%;border-collapse:collapse;}
-    th,td{padding:12px 8px;text-align:left;}
-    th{background:#e0f2fe;border-bottom:2px solid #3b82f6;}
-    tr{border-bottom:1px solid #e2e8f0;}
-    tr.claimed{opacity:.6;}
-    .claim-btn{background:#3b82f6;color:#fff;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;}
-    .claim-btn:disabled{background:#9ca3af;cursor:not-allowed;}
-    .auth-box{margin-bottom:25px;text-align:center;}
-    input{padding:8px;margin:4px;border:1px solid #cbd5e1;border-radius:6px;}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎁 Multi-role Wishlist</title>
+<style>
+  body{font-family:Inter,system-ui,sans-serif;background:#f1f5f9;color:#1e293b;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:40px 20px;}
+  .container{background:#fff;max-width:900px;width:100%;padding:30px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.08);}
+  table{width:100%;border-collapse:collapse;margin-top:20px;}
+  th,td{padding:12px 8px;text-align:left;}
+  th{background:#e0f2fe;border-bottom:2px solid #3b82f6;}
+  tr{border-bottom:1px solid #e2e8f0;}
+  tr.claimed{opacity:.6;}
+  .claim-btn,.delete-btn,.add-btn{background:#3b82f6;color:#fff;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;margin-right:4px;}
+  .claim-btn:disabled,.delete-btn:disabled{background:#9ca3af;cursor:not-allowed;}
+  .auth-box{margin-bottom:25px;text-align:center;}
+  input{padding:8px;margin:4px;border:1px solid #cbd5e1;border-radius:6px;}
+  #addGiftForm{margin-top:15px;}
+</style>
 </head>
 <body>
 <div class="container">
-  <h1 style="text-align:center;">🎁 Ruben’s Wishlist</h1>
+  <h1 style="text-align:center;">🎁 Multi-role Wishlist</h1>
 
   <div class="auth-box" id="authBox">
     <div id="signInFields">
@@ -34,12 +35,20 @@
     </div>
   </div>
 
+  <div id="addGiftForm" style="display:none;">
+    <input type="text" id="giftName" placeholder="Gift Name">
+    <input type="text" id="giftLink" placeholder="Link">
+    <input type="text" id="giftDesc" placeholder="Description">
+    <button id="addGiftBtn" class="add-btn">Add Gift</button>
+  </div>
+
   <table id="wishlist">
     <thead>
       <tr>
         <th>Gift</th>
         <th>Link</th>
         <th>Description</th>
+        <th>Added By</th>
         <th>Claimed By</th>
         <th>Action</th>
       </tr>
@@ -49,168 +58,180 @@
 </div>
 
 <script type="module">
-  // --- Firebase SDK imports ---
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword, signOut, sendEmailVerification, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-  import { getFirestore, collection, doc, onSnapshot, setDoc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, sendEmailVerification, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import { getFirestore, collection, doc, onSnapshot, setDoc, getDoc, deleteDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-  // --- Firebase config ---
-  const firebaseConfig = {
-    apiKey: "AIzaSyBDd3LjeOuorEDAfjZEkJfcxF3gqJJBnmc",
-    authDomain: "wishlist-76d81.firebaseapp.com",
-    databaseURL: "https://wishlist-76d81-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "wishlist-76d81",
-    storageBucket: "wishlist-76d81.appspot.com",
-    messagingSenderId: "981931351135",
-    appId: "1:981931351135:web:5fb12021eff67f789c0fea",
-    measurementId: "G-NX1LNPV9PR"
-  };
+// Firebase config
+const firebaseConfig = {
+  apiKey: "AIzaSyBDd3LjeOuorEDAfjZEkJfcxF3gqJJBnmc",
+  authDomain: "wishlist-76d81.firebaseapp.com",
+  databaseURL: "https://wishlist-76d81-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "wishlist-76d81",
+  storageBucket: "wishlist-76d81.appspot.com",
+  messagingSenderId: "981931351135",
+  appId: "1:981931351135:web:5fb12021eff67f789c0fea",
+  measurementId: "G-NX1LNPV9PR"
+};
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-  // --- Whitelist of allowed emails ---
-  const whitelist = ["suzanna.vogel@telenet.be","rubenvergauwen@gmail.com"];
+// Roles & whitelist
+const ownerEmail = "rubenvergauwen@gmail.com";
+const whitelist = ["suzanna.vogel@telenet.be","rubenvergauwen@gmail.com"]; // lowercase
+function isOwner(email){ return email?.toLowerCase() === ownerEmail.toLowerCase(); }
+function isFriend(email){ return whitelist.map(e=>e.toLowerCase()).includes(email?.toLowerCase()) && !isOwner(email); }
 
-  // --- Gift data ---
-  const gifts = [
-    {id:"headphones", name:"Noise-cancelling headphones", link:"https://example.com/headphones", desc:"Over-ear wireless, Sony or Bose"},
-    {id:"pen", name:"Fountain pen set", link:"https://example.com/pen", desc:"Metal body pen with ink refills"},
-    {id:"books", name:"Books: Dune & The Martian", link:"https://example.com/books", desc:"Paperback editions preferred"}
-  ];
+// DOM
+const tbody = document.getElementById("giftList");
+let currentClaims = {};
 
-  const tbody = document.getElementById("giftList");
-  let currentClaims = {};
+// --- Render gifts ---
+function renderGifts(claims={}) {
+  currentClaims = claims;
+  const user = auth.currentUser;
+  tbody.innerHTML = "";
 
-  function renderGifts(claims={}) {
-    currentClaims = claims;
-    const user = auth.currentUser;
-    tbody.innerHTML = "";
+  giftsRef.forEach(async g => {
+    const docRef = doc(db, "gifts", g.id);
+    const docSnap = await getDoc(docRef);
+    if(!docSnap.exists()) return;
+    const data = docSnap.data();
 
-    gifts.forEach(g=>{
-      const c = claims[g.id];
-      const tr = document.createElement("tr");
-      if(c) tr.classList.add("claimed");
+    // Visibility check
+    if(!user){
+      if(!data.ownerVisible) return; // hide friend items from logged out users
+    } else if(isOwner(user.email)){
+      if(!data.ownerVisible && !isOwner(data.addedBy)) return; // hide friend items from owner
+    } else if(isFriend(user.email)){
+      if(!data.ownerVisible && !isFriend(data.addedBy)) return; // hide owner items already visible? ownerVisible items are always visible
+    }
 
-      const canUnclaim = c && user && user.email === c.claimedBy;
+    const canUnclaim = data.claimedBy && user && isFriend(user.email) && user.email.toLowerCase() === data.claimedBy.toLowerCase();
+    const canDelete = user && user.email.toLowerCase() === data.addedBy.toLowerCase();
 
-      // Build row
-      let html = `
-        <td>${g.name}</td>
-        <td><a href="${g.link}" target="_blank">View</a></td>
-        <td>${g.desc}</td>
-      `;
+    const tr = document.createElement("tr");
+    if(data.claimedBy) tr.classList.add("claimed");
 
-      if(user) {
-        html += `
-          <td class="claimer">${c ? c.claimedBy : ""}</td>
-          <td>
-            <button class="claim-btn" 
-                    data-id="${g.id}" 
-                    ${(!c || canUnclaim) ? "" : "disabled"}>
-              ${c ? (canUnclaim ? "Unclaim" : "Claimed") : "Claim"}
-            </button>
-          </td>
-        `;
-      }
+    let html = `
+      <td>${data.name}</td>
+      <td>${data.link ? `<a href="${data.link}" target="_blank">View</a>` : ""}</td>
+      <td>${data.desc}</td>
+      <td>${data.addedBy}</td>
+    `;
 
-      tr.innerHTML = html;
-      tbody.appendChild(tr);
-    });
+    if(user && isFriend(user.email)) {
+      html += `<td>${data.claimedBy || ""}</td>`;
+      html += `<td>
+        ${data.claimedBy ? (canUnclaim ? `<button class="claim-btn" data-id="${g.id}">Unclaim</button>` : "Claimed") : `<button class="claim-btn" data-id="${g.id}">Claim</button>`}
+        ${canDelete ? `<button class="delete-btn" data-id="${g.id}">Delete</button>` : ""}
+      </td>`;
+    } else if(user && isOwner(user.email)) {
+      html += `<td></td><td>${canDelete ? `<button class="delete-btn" data-id="${g.id}">Delete</button>` : ""}</td>`;
+    }
 
-    // Hide/show headers
-    const ths = document.querySelectorAll("#wishlist thead th");
-    if(user){
-      ths[3].style.display = "";
-      ths[4].style.display = "";
+    tr.innerHTML = html;
+    tbody.appendChild(tr);
+  });
+}
+
+// --- Firestore listener ---
+const giftsRef = collection(db,"gifts");
+onSnapshot(giftsRef, snap => {
+  snap.docs.forEach(doc=>currentClaims[doc.id]=doc.data());
+  renderGifts(currentClaims);
+});
+
+// --- Auth ---
+const emailInput=document.getElementById("email");
+const passwordInput=document.getElementById("password");
+document.getElementById("signInBtn").onclick = ()=>signInWithEmailAndPassword(auth,emailInput.value,passwordInput.value).catch(e=>alert("Sign in failed: "+e.message));
+document.getElementById("signOutBtn").onclick = ()=>signOut(auth);
+
+onAuthStateChanged(auth,user=>{
+  const userInfo = document.getElementById("userInfo");
+  const signInFields = document.getElementById("signInFields");
+  const userEmailSpan = document.getElementById("userEmail");
+  const addGiftForm = document.getElementById("addGiftForm");
+
+  if(user){
+    signInFields.style.display="none";
+    userInfo.style.display="block";
+    userEmailSpan.textContent = user.email;
+    addGiftForm.style.display="block";
+  } else {
+    signInFields.style.display="block";
+    userInfo.style.display="none";
+    addGiftForm.style.display="none";
+  }
+
+  renderGifts(currentClaims);
+});
+
+// --- Add Gift ---
+document.getElementById("addGiftBtn").onclick = async ()=>{
+  const name=document.getElementById("giftName").value.trim();
+  const link=document.getElementById("giftLink").value.trim();
+  const desc=document.getElementById("giftDesc").value.trim();
+  const user = auth.currentUser;
+  if(!user){ alert("Sign in first"); return; }
+  if(!name){ alert("Name required"); return; }
+
+  const newGiftRef = doc(db,"gifts",name.replace(/\s+/g,"_").toLowerCase());
+  await setDoc(newGiftRef,{
+    name, link, desc,
+    addedBy: user.email,
+    ownerVisible: isOwner(user.email),
+    claimedBy: "",
+    timestamp: serverTimestamp()
+  });
+
+  document.getElementById("giftName").value="";
+  document.getElementById("giftLink").value="";
+  document.getElementById("giftDesc").value="";
+};
+
+// --- Claim/Unclaim/Delete buttons ---
+tbody.addEventListener("click",async e=>{
+  const btn = e.target.closest("button");
+  if(!btn) return;
+  const user = auth.currentUser;
+  if(!user) return;
+  const id = btn.dataset.id;
+  const docRef = doc(db,"gifts",id);
+  const docSnap = await getDoc(docRef);
+  if(!docSnap.exists()) return;
+  const data = docSnap.data();
+
+  // Whitelist check for friends
+  if(isFriend(user.email) && btn.classList.contains("claim-btn")){
+    if(!user.emailVerified){
+      try{await sendEmailVerification(user); alert("Verify email first.");}catch(err){alert(err.message);}
+      return;
+    }
+    if(!whitelist.map(e=>e.toLowerCase()).includes(user.email.toLowerCase())){
+      alert("Not approved to claim"); return;
+    }
+
+    if(data.claimedBy && data.claimedBy.toLowerCase()===user.email.toLowerCase()){
+      await setDoc(docRef,{...data,claimedBy:""}); // Unclaim
+    } else if(!data.claimedBy){
+      await setDoc(docRef,{...data,claimedBy:user.email});
     } else {
-      ths[3].style.display = "none";
-      ths[4].style.display = "none";
+      alert("Already claimed");
     }
   }
 
-  // Real-time Firestore listener
-  const claimsRef = collection(db, "claims");
-  onSnapshot(claimsRef, snap=>{
-    const claims={};
-    snap.forEach(doc=>claims[doc.id]=doc.data());
-    renderGifts(claims);
-  });
-
-  // --- Auth buttons ---
-  const emailInput=document.getElementById("email");
-  const passwordInput=document.getElementById("password");
-
-  document.getElementById("signInBtn").onclick = ()=>{
-    signInWithEmailAndPassword(auth,emailInput.value,passwordInput.value)
-      .catch(e=>alert("Sign in failed: "+e.message));
-  };
-
-  document.getElementById("signOutBtn").onclick = ()=>signOut(auth);
-
-  onAuthStateChanged(auth,user=>{
-    const userInfo = document.getElementById("userInfo");
-    const signInFields = document.getElementById("signInFields");
-    const userEmailSpan = document.getElementById("userEmail");
-
-    if(user){
-      signInFields.style.display = "none";
-      userInfo.style.display = "block";
-      userEmailSpan.textContent = user.email;
-    } else {
-      signInFields.style.display = "block";
-      userInfo.style.display = "none";
+  // Delete button
+  if(btn.classList.contains("delete-btn")){
+    if(user.email.toLowerCase() !== data.addedBy.toLowerCase()){
+      alert("Cannot delete"); return;
     }
-
-    renderGifts(currentClaims);
-  });
-
-  // --- Claim / Unclaim button handler ---
-  tbody.addEventListener("click",async e=>{
-    const btn = e.target.closest(".claim-btn");
-    if(!btn) return;
-
-    const user = auth.currentUser;
-    if(!user){ alert("Please sign in first."); return; }
-
-    const id = btn.dataset.id;
-    const docRef = doc(db,"claims",id);
-    const docSnap = await getDoc(docRef);
-    const claimedBy = docSnap.exists() ? docSnap.data().claimedBy : null;
-
-    // Verify email on-demand
-    if(!user.emailVerified){
-      try {
-        await sendEmailVerification(user);
-        alert("A verification email has been sent. Please verify before claiming.");
-      } catch(err){
-        alert("Failed to send verification email: "+err.message);
-      }
-      return;
-    }
-
-    // Whitelist check
-    if(!whitelist.includes(user.email)){
-      alert("Your email is not approved to claim gifts.");
-      return;
-    }
-
-    // Determine action
-    if(claimedBy === user.email){
-      // Unclaim
-      try { await deleteDoc(docRef); }
-      catch(err){ alert("Failed to unclaim gift: "+err.message); }
-    } else if(!claimedBy){
-      // Claim
-      try { await setDoc(docRef,{claimedBy:user.email,ts:Date.now()}); }
-      catch(err){ alert("Failed to claim gift: "+err.message); }
-    } else {
-      alert("This gift is already claimed by someone else.");
-    }
-  });
-
+    await deleteDoc(docRef);
+  }
+});
 </script>
 </body>
 </html>
-
