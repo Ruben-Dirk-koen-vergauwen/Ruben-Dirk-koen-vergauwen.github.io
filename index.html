@@ -25,7 +25,6 @@
   <div class="auth-box" id="authBox">
     <input type="email" id="email" placeholder="Email">
     <input type="password" id="password" placeholder="Password">
-    <button id="signUpBtn">Sign Up</button>
     <button id="signInBtn">Sign In</button>
     <button id="signOutBtn" style="display:none;">Sign Out</button>
   </div>
@@ -41,11 +40,10 @@
 <script type="module">
   // --- Firebase SDK imports ---
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-           signOut, sendEmailVerification, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+  import { getAuth, signInWithEmailAndPassword, signOut, sendEmailVerification, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
   import { getFirestore, collection, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-  // --- Firebase config (replace with your actual config) ---
+  // --- Firebase config ---
   const firebaseConfig = {
     apiKey: "AIzaSyBDd3LjeOuorEDAfjZEkJfcxF3gqJJBnmc",
     authDomain: "wishlist-76d81.firebaseapp.com",
@@ -62,7 +60,7 @@
   const db = getFirestore(app);
 
   // --- Whitelist of allowed emails ---
-  const whitelist = ["Suzanna.vogel@telenet.be","rubenvergauwen@gmail.com"];
+  const whitelist = ["friend1@example.com","friend2@example.com","you@example.com"];
 
   // --- Gift data ---
   const gifts = [
@@ -89,7 +87,7 @@
     });
   }
 
-  // Real-time listener for Firestore
+  // Real-time Firestore listener
   const claimsRef = collection(db, "claims");
   onSnapshot(claimsRef, snap=>{
     const claims={};
@@ -101,26 +99,19 @@
   const emailInput=document.getElementById("email");
   const passwordInput=document.getElementById("password");
 
-  document.getElementById("signUpBtn").onclick = async ()=>{
-    const email=emailInput.value,password=passwordInput.value;
-    try{
-      const cred=await createUserWithEmailAndPassword(auth,email,password);
-      await sendEmailVerification(cred.user);
-      alert("Verification email sent. Please verify before claiming gifts.");
-    }catch(err){alert(err.message);}
+  document.getElementById("signInBtn").onclick = ()=>{
+    signInWithEmailAndPassword(auth,emailInput.value,passwordInput.value)
+      .catch(e=>alert("Sign in failed: "+e.message));
   };
 
-  document.getElementById("signInBtn").onclick = ()=>signInWithEmailAndPassword(auth,emailInput.value,passwordInput.value).catch(e=>alert(e.message));
   document.getElementById("signOutBtn").onclick = ()=>signOut(auth);
 
   onAuthStateChanged(auth,user=>{
     const outBtn=document.getElementById("signOutBtn");
     if(user){
-      document.getElementById("signUpBtn").style.display="none";
       document.getElementById("signInBtn").style.display="none";
       outBtn.style.display="inline-block";
     }else{
-      document.getElementById("signUpBtn").style.display="inline-block";
       document.getElementById("signInBtn").style.display="inline-block";
       outBtn.style.display="none";
     }
@@ -130,15 +121,32 @@
   tbody.addEventListener("click",async e=>{
     const btn=e.target.closest(".claim-btn");
     if(!btn) return;
-    const user=auth.currentUser;
-    if(!user){alert("Sign in first.");return;}
-    if(!user.emailVerified){alert("Please verify your email first.");return;}
-    if(!whitelist.includes(user.email)){alert("Your email is not approved to claim gifts.");return;}
 
+    const user=auth.currentUser;
+    if(!user){alert("Please sign in first."); return;}
+
+    // Verify email on-demand
+    if(!user.emailVerified){
+      try {
+        await sendEmailVerification(user);
+        alert("A verification email has been sent. Please verify before claiming.");
+      } catch(err) {
+        alert("Failed to send verification email: "+err.message);
+      }
+      return; // Stop claim until verified
+    }
+
+    // Check whitelist
+    if(!whitelist.includes(user.email)){
+      alert("Your email is not approved to claim gifts.");
+      return;
+    }
+
+    // Claim the gift
     const id=btn.dataset.id;
     try{
       await setDoc(doc(db,"claims",id),{claimedBy:user.email,ts:Date.now()});
-    }catch(err){alert(err.message);}
+    }catch(err){alert("Failed to claim gift: "+err.message);}
   });
 </script>
 </body>
