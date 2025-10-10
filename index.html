@@ -5,62 +5,62 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🎁 Multi-role Wishlist</title>
 <style>
-  body{font-family:Inter,system-ui,sans-serif;background:#f1f5f9;color:#1e293b;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:40px 20px;}
-  .container{background:#fff;max-width:900px;width:100%;padding:30px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.08);}
-  table{width:100%;border-collapse:collapse;margin-top:20px;}
-  th,td{padding:12px 8px;text-align:left;}
-  th{background:#e0f2fe;border-bottom:2px solid #3b82f6;}
-  tr{border-bottom:1px solid #e2e8f0;}
-  tr.claimed{opacity:.6;}
-  .claim-btn,.delete-btn,.add-btn{background:#3b82f6;color:#fff;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;margin-right:4px;}
-  .claim-btn:disabled,.delete-btn:disabled{background:#9ca3af;cursor:not-allowed;}
-  .auth-box{margin-bottom:25px;text-align:center;}
-  input{padding:8px;margin:4px;border:1px solid #cbd5e1;border-radius:6px;}
-  #addGiftForm{margin-top:15px;}
+body{font-family:Inter,system-ui,sans-serif;background:#f1f5f9;color:#1e293b;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:40px 20px;}
+.container{background:#fff;max-width:900px;width:100%;padding:30px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.08);}
+table{width:100%;border-collapse:collapse;margin-top:20px;}
+th,td{padding:12px 8px;text-align:left;}
+th{background:#e0f2fe;border-bottom:2px solid #3b82f6;}
+tr{border-bottom:1px solid #e2e8f0;}
+tr.claimed{opacity:.6;}
+.claim-btn,.delete-btn,.add-btn{background:#3b82f6;color:#fff;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;margin-right:4px;}
+.claim-btn:disabled,.delete-btn:disabled{background:#9ca3af;cursor:not-allowed;}
+.auth-box{margin-bottom:25px;text-align:center;}
+input{padding:8px;margin:4px;border:1px solid #cbd5e1;border-radius:6px;}
+#addGiftForm{margin-top:15px;}
 </style>
 </head>
 <body>
 <div class="container">
-  <h1 style="text-align:center;">🎁 Multi-role Wishlist</h1>
+<h1 style="text-align:center;">🎁 Multi-role Wishlist</h1>
 
-  <div class="auth-box" id="authBox">
-    <div id="signInFields">
-      <input type="email" id="email" placeholder="Email">
-      <input type="password" id="password" placeholder="Password">
-      <button id="signInBtn">Sign In</button>
-    </div>
-    <div id="userInfo" style="display:none;">
-      Signed in as <span id="userEmail"></span>
-      <button id="signOutBtn">Sign Out</button>
-    </div>
+<div class="auth-box" id="authBox">
+  <div id="signInFields">
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+    <button id="signInBtn">Sign In</button>
   </div>
-
-  <div id="addGiftForm" style="display:none;">
-    <input type="text" id="giftName" placeholder="Gift Name">
-    <input type="text" id="giftLink" placeholder="Link">
-    <input type="text" id="giftDesc" placeholder="Description">
-    <button id="addGiftBtn" class="add-btn">Add Gift</button>
+  <div id="userInfo" style="display:none;">
+    Signed in as <span id="userEmail"></span>
+    <button id="signOutBtn">Sign Out</button>
   </div>
+</div>
 
-  <table id="wishlist">
-    <thead>
-      <tr>
-        <th>Gift</th>
-        <th>Link</th>
-        <th>Description</th>
-        <th>Added By</th>
-        <th>Claimed By</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-    <tbody id="giftList"></tbody>
-  </table>
+<div id="addGiftForm" style="display:none;">
+  <input type="text" id="giftName" placeholder="Gift Name">
+  <input type="text" id="giftLink" placeholder="Link">
+  <input type="text" id="giftDesc" placeholder="Description">
+  <button id="addGiftBtn" class="add-btn">Add Gift</button>
+</div>
+
+<table id="wishlist">
+  <thead>
+    <tr>
+      <th>Gift</th>
+      <th>Link</th>
+      <th>Description</th>
+      <th>Added By</th>
+      <th>Claimed By</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody id="giftList"></tbody>
+</table>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, sendEmailVerification, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-import { getFirestore, collection, doc, onSnapshot, setDoc, getDoc, deleteDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+import { getFirestore, collection, doc, onSnapshot, setDoc, getDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
 // Firebase config
 const firebaseConfig = {
@@ -84,29 +84,20 @@ const whitelist = ["suzanna.vogel@telenet.be","rubenvergauwen@gmail.com"]; // lo
 function isOwner(email){ return email?.toLowerCase() === ownerEmail.toLowerCase(); }
 function isFriend(email){ return whitelist.map(e=>e.toLowerCase()).includes(email?.toLowerCase()) && !isOwner(email); }
 
-// DOM
 const tbody = document.getElementById("giftList");
-let currentClaims = {};
 
 // --- Render gifts ---
-function renderGifts(claims={}) {
-  currentClaims = claims;
+function renderGifts(giftsArray){
   const user = auth.currentUser;
   tbody.innerHTML = "";
-
-  giftsRef.forEach(async g => {
-    const docRef = doc(db, "gifts", g.id);
-    const docSnap = await getDoc(docRef);
-    if(!docSnap.exists()) return;
-    const data = docSnap.data();
-
-    // Visibility check
+  giftsArray.forEach(data=>{
+    // Visibility logic
     if(!user){
-      if(!data.ownerVisible) return; // hide friend items from logged out users
+      if(!data.ownerVisible) return; // hide friend items from logged out
     } else if(isOwner(user.email)){
       if(!data.ownerVisible && !isOwner(data.addedBy)) return; // hide friend items from owner
     } else if(isFriend(user.email)){
-      if(!data.ownerVisible && !isFriend(data.addedBy)) return; // hide owner items already visible? ownerVisible items are always visible
+      if(!data.ownerVisible && !isFriend(data.addedBy)) return;
     }
 
     const canUnclaim = data.claimedBy && user && isFriend(user.email) && user.email.toLowerCase() === data.claimedBy.toLowerCase();
@@ -122,14 +113,14 @@ function renderGifts(claims={}) {
       <td>${data.addedBy}</td>
     `;
 
-    if(user && isFriend(user.email)) {
+    if(user && isFriend(user.email)){
       html += `<td>${data.claimedBy || ""}</td>`;
       html += `<td>
-        ${data.claimedBy ? (canUnclaim ? `<button class="claim-btn" data-id="${g.id}">Unclaim</button>` : "Claimed") : `<button class="claim-btn" data-id="${g.id}">Claim</button>`}
-        ${canDelete ? `<button class="delete-btn" data-id="${g.id}">Delete</button>` : ""}
+        ${data.claimedBy ? (canUnclaim ? `<button class="claim-btn" data-id="${data.id}">Unclaim</button>` : "Claimed") : `<button class="claim-btn" data-id="${data.id}">Claim</button>`}
+        ${canDelete ? `<button class="delete-btn" data-id="${data.id}">Delete</button>` : ""}
       </td>`;
-    } else if(user && isOwner(user.email)) {
-      html += `<td></td><td>${canDelete ? `<button class="delete-btn" data-id="${g.id}">Delete</button>` : ""}</td>`;
+    } else if(user && isOwner(user.email)){
+      html += `<td></td><td>${canDelete ? `<button class="delete-btn" data-id="${data.id}">Delete</button>` : ""}</td>`;
     }
 
     tr.innerHTML = html;
@@ -139,9 +130,10 @@ function renderGifts(claims={}) {
 
 // --- Firestore listener ---
 const giftsRef = collection(db,"gifts");
-onSnapshot(giftsRef, snap => {
-  snap.docs.forEach(doc=>currentClaims[doc.id]=doc.data());
-  renderGifts(currentClaims);
+onSnapshot(giftsRef,snap=>{
+  const giftsArray=[];
+  snap.forEach(doc=>giftsArray.push({id:doc.id,...doc.data()}));
+  renderGifts(giftsArray);
 });
 
 // --- Auth ---
@@ -166,8 +158,6 @@ onAuthStateChanged(auth,user=>{
     userInfo.style.display="none";
     addGiftForm.style.display="none";
   }
-
-  renderGifts(currentClaims);
 });
 
 // --- Add Gift ---
@@ -179,13 +169,14 @@ document.getElementById("addGiftBtn").onclick = async ()=>{
   if(!user){ alert("Sign in first"); return; }
   if(!name){ alert("Name required"); return; }
 
-  const newGiftRef = doc(db,"gifts",name.replace(/\s+/g,"_").toLowerCase());
+  const id = name.replace(/\s+/g,"_").toLowerCase();
+  const newGiftRef = doc(db,"gifts",id);
   await setDoc(newGiftRef,{
-    name, link, desc,
-    addedBy: user.email,
-    ownerVisible: isOwner(user.email),
-    claimedBy: "",
-    timestamp: serverTimestamp()
+    id, name, link, desc,
+    addedBy:user.email,
+    ownerVisible:isOwner(user.email),
+    claimedBy:"",
+    timestamp:serverTimestamp()
   });
 
   document.getElementById("giftName").value="";
@@ -193,7 +184,7 @@ document.getElementById("addGiftBtn").onclick = async ()=>{
   document.getElementById("giftDesc").value="";
 };
 
-// --- Claim/Unclaim/Delete buttons ---
+// --- Claim/Unclaim/Delete ---
 tbody.addEventListener("click",async e=>{
   const btn = e.target.closest("button");
   if(!btn) return;
@@ -205,7 +196,6 @@ tbody.addEventListener("click",async e=>{
   if(!docSnap.exists()) return;
   const data = docSnap.data();
 
-  // Whitelist check for friends
   if(isFriend(user.email) && btn.classList.contains("claim-btn")){
     if(!user.emailVerified){
       try{await sendEmailVerification(user); alert("Verify email first.");}catch(err){alert(err.message);}
@@ -214,9 +204,8 @@ tbody.addEventListener("click",async e=>{
     if(!whitelist.map(e=>e.toLowerCase()).includes(user.email.toLowerCase())){
       alert("Not approved to claim"); return;
     }
-
     if(data.claimedBy && data.claimedBy.toLowerCase()===user.email.toLowerCase()){
-      await setDoc(docRef,{...data,claimedBy:""}); // Unclaim
+      await setDoc(docRef,{...data,claimedBy:""});
     } else if(!data.claimedBy){
       await setDoc(docRef,{...data,claimedBy:user.email});
     } else {
@@ -224,7 +213,6 @@ tbody.addEventListener("click",async e=>{
     }
   }
 
-  // Delete button
   if(btn.classList.contains("delete-btn")){
     if(user.email.toLowerCase() !== data.addedBy.toLowerCase()){
       alert("Cannot delete"); return;
