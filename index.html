@@ -80,9 +80,9 @@ const db = getFirestore(app);
 
 // Roles & whitelist
 const ownerEmail = "rubenvergauwen@gmail.com";
-const whitelist = ["suzanna.vogel@telenet.be","rubenvergauwen@gmail.com"]; // lowercase
-function isOwner(email){ return email?.toLowerCase() === ownerEmail.toLowerCase(); }
-function isFriend(email){ return whitelist.map(e=>e.toLowerCase()).includes(email?.toLowerCase()) && !isOwner(email); }
+const whitelist = ["Suzanna.vogel@telenet.be","rubenvergauwen@gmail.com"]; // exact match
+function isOwner(email){ return email === ownerEmail; }
+function isFriend(email){ return whitelist.includes(email) && !isOwner(email); }
 
 const tbody = document.getElementById("giftList");
 
@@ -99,8 +99,8 @@ function renderGifts(giftsArray){
       if(!data.ownerVisible && !isFriend(data.addedBy)) return;
     }
 
-    const canUnclaim = data.claimedBy && user && isFriend(user.email) && user.email.toLowerCase() === data.claimedBy.toLowerCase();
-    const canDelete = user && user.email.toLowerCase() === data.addedBy.toLowerCase();
+    const canUnclaim = data.claimedBy && user && isFriend(user.email) && user.email === data.claimedBy;
+    const canDelete = user && user.email === data.addedBy;
 
     const tr = document.createElement("tr");
     if(data.claimedBy) tr.classList.add("claimed");
@@ -192,16 +192,13 @@ tbody.addEventListener("click",async e=>{
   if(!docSnap.exists()) return;
   const data = docSnap.data();
 
-  // --- Claim/Unclaim ---
+  // Claim/Unclaim
   if(isFriend(user.email) && btn.classList.contains("claim-btn")){
     if(!user.emailVerified){
       try{await sendEmailVerification(user); alert("Verify your email first.");}catch(err){alert(err.message);}
       return;
     }
-    if(!whitelist.map(e=>e.toLowerCase()).includes(user.email.toLowerCase())){
-      alert("Not approved to claim"); return;
-    }
-    if(data.claimedBy && data.claimedBy.toLowerCase()===user.email.toLowerCase()){
+    if(data.claimedBy && data.claimedBy===user.email){
       await setDoc(docRef,{...data,claimedBy:""});
     } else if(!data.claimedBy){
       await setDoc(docRef,{...data,claimedBy:user.email});
@@ -211,9 +208,9 @@ tbody.addEventListener("click",async e=>{
     location.reload();
   }
 
-  // --- Delete ---
+  // Delete
   if(btn.classList.contains("delete-btn")){
-    if(user.email.toLowerCase() !== data.addedBy.toLowerCase()){
+    if(user.email !== data.addedBy){
       alert("Cannot delete"); return;
     }
     await deleteDoc(docRef);
