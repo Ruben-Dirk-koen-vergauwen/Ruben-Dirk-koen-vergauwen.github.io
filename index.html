@@ -91,11 +91,10 @@ function renderGifts(giftsArray){
   const user = auth.currentUser;
   tbody.innerHTML = "";
   giftsArray.forEach(data=>{
-    // Visibility logic
     if(!user){
-      if(!data.ownerVisible) return; // hide friend items from logged out
+      if(!data.ownerVisible) return;
     } else if(isOwner(user.email)){
-      if(!data.ownerVisible && !isOwner(data.addedBy)) return; // hide friend items from owner
+      if(!data.ownerVisible && !isOwner(data.addedBy)) return;
     } else if(isFriend(user.email)){
       if(!data.ownerVisible && !isFriend(data.addedBy)) return;
     }
@@ -139,8 +138,8 @@ onSnapshot(giftsRef,snap=>{
 // --- Auth ---
 const emailInput=document.getElementById("email");
 const passwordInput=document.getElementById("password");
-document.getElementById("signInBtn").onclick = ()=>signInWithEmailAndPassword(auth,emailInput.value,passwordInput.value).catch(e=>alert("Sign in failed: "+e.message));
-document.getElementById("signOutBtn").onclick = ()=>signOut(auth);
+document.getElementById("signInBtn").onclick = ()=>signInWithEmailAndPassword(auth,emailInput.value,passwordInput.value).then(()=>location.reload()).catch(e=>alert("Sign in failed: "+e.message));
+document.getElementById("signOutBtn").onclick = ()=>signOut(auth).then(()=>location.reload());
 
 onAuthStateChanged(auth,user=>{
   const userInfo = document.getElementById("userInfo");
@@ -178,10 +177,7 @@ document.getElementById("addGiftBtn").onclick = async ()=>{
     claimedBy:"",
     timestamp:serverTimestamp()
   });
-
-  document.getElementById("giftName").value="";
-  document.getElementById("giftLink").value="";
-  document.getElementById("giftDesc").value="";
+  location.reload();
 };
 
 // --- Claim/Unclaim/Delete ---
@@ -198,7 +194,7 @@ tbody.addEventListener("click",async e=>{
 
   if(isFriend(user.email) && btn.classList.contains("claim-btn")){
     if(!user.emailVerified){
-      try{await sendEmailVerification(user); alert("Verify email first.");}catch(err){alert(err.message);}
+      try{await sendEmailVerification(user); alert("Verify your email first.");}catch(err){alert(err.message);}
       return;
     }
     if(!whitelist.map(e=>e.toLowerCase()).includes(user.email.toLowerCase())){
@@ -211,6 +207,7 @@ tbody.addEventListener("click",async e=>{
     } else {
       alert("Already claimed");
     }
+    location.reload();
   }
 
   if(btn.classList.contains("delete-btn")){
@@ -218,6 +215,7 @@ tbody.addEventListener("click",async e=>{
       alert("Cannot delete"); return;
     }
     await deleteDoc(docRef);
+    location.reload();
   }
 });
 </script>
