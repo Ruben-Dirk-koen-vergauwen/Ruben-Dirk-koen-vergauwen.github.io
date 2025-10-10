@@ -41,7 +41,7 @@
   // --- Firebase SDK imports ---
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword, signOut, sendEmailVerification, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-  import { getFirestore, collection, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+  import { getFirestore, collection, doc, onSnapshot, setDoc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
   // --- Firebase config ---
   const firebaseConfig = {
@@ -60,7 +60,7 @@
   const db = getFirestore(app);
 
   // --- Whitelist of allowed emails ---
-  const whitelist = ["Suzanna.vogel@telenet.be ","rubenvergauwen@gmail.com"];
+  const whitelist = ["suzanna.vogel@telenet.be","rubenvergauwen@gmail.com"];
 
   // --- Gift data ---
   const gifts = [
@@ -72,17 +72,25 @@
   const tbody = document.getElementById("giftList");
 
   function renderGifts(claims={}) {
+    const user = auth.currentUser;
     tbody.innerHTML="";
     gifts.forEach(g=>{
       const c = claims[g.id];
       const tr=document.createElement("tr");
+      const canUnclaim = c && user && user.email === c.claimedBy;
       if(c) tr.classList.add("claimed");
       tr.innerHTML = `
         <td>${g.name}</td>
         <td><a href="${g.link}" target="_blank">View</a></td>
         <td>${g.desc}</td>
         <td class="claimer">${c ? c.claimedBy : ""}</td>
-        <td><button class="claim-btn" ${c?"disabled":""} data-id="${g.id}">${c?"Claimed":"Claim"}</button></td>`;
+        <td>
+          <button class="claim-btn" 
+                  data-id="${g.id}" 
+                  ${(!c || canUnclaim) ? "" : "disabled"}>
+            ${c ? (canUnclaim ? "Unclaim" : "Claimed") : "Claim"}
+          </button>
+        </td>`;
       tbody.appendChild(tr);
     });
   }
@@ -117,39 +125,50 @@
     }
   });
 
-  // --- Claim button listener ---
+  // --- Claim / Unclaim button handler ---
   tbody.addEventListener("click",async e=>{
-    const btn=e.target.closest(".claim-btn");
+    const btn = e.target.closest(".claim-btn");
     if(!btn) return;
 
-    const user=auth.currentUser;
-    if(!user){alert("Please sign in first."); return;}
+    const user = auth.currentUser;
+    if(!user){ alert("Please sign in first."); return; }
+
+    const id = btn.dataset.id;
+    const docRef = doc(db,"claims",id);
+    const docSnap = await getDoc(docRef);
+    const claimedBy = docSnap.exists() ? docSnap.data().claimedBy : null;
 
     // Verify email on-demand
     if(!user.emailVerified){
       try {
         await sendEmailVerification(user);
         alert("A verification email has been sent. Please verify before claiming.");
-      } catch(err) {
+      } catch(err){
         alert("Failed to send verification email: "+err.message);
       }
-      return; // Stop claim until verified
+      return; // stop until verified
     }
 
-    // Check whitelist
+    // Whitelist check
     if(!whitelist.includes(user.email)){
       alert("Your email is not approved to claim gifts.");
       return;
     }
 
-    // Claim the gift
-    const id=btn.dataset.id;
-    try{
-      await setDoc(doc(db,"claims",id),{claimedBy:user.email,ts:Date.now()});
-    }catch(err){alert("Failed to claim gift: "+err.message);}
+    // Determine action
+    if(claimedBy === user.email){
+      // Unclaim
+      try { await deleteDoc(docRef); }
+      catch(err){ alert("Failed to unclaim gift: "+err.message); }
+    } else if(!claimedBy){
+      // Claim
+      try { await setDoc(docRef,{claimedBy:user.email,ts:Date.now()}); }
+      catch(err){ alert("Failed to claim gift: "+err.message); }
+    } else {
+      alert("This gift is already claimed by someone else.");
+    }
   });
+
 </script>
 </body>
 </html>
-
-
