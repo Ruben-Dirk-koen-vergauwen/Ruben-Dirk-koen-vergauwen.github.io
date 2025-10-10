@@ -59,7 +59,7 @@ input{padding:8px;margin:4px;border:1px solid #cbd5e1;border-radius:6px;}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendEmailVerification } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 import { getFirestore, collection, doc, onSnapshot, setDoc, getDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
 // Firebase config
@@ -88,21 +88,21 @@ function isFriend(email){
   return whitelist.some(e => e.toLowerCase() === email.toLowerCase()) && !isOwner(email); 
 }
 
-// Send verification email if needed
-async function ensureVerified(user) {
-  if (!user.emailVerified) {
-    try {
-      await user.sendEmailVerification();
+const tbody = document.getElementById("giftList");
+
+// --- Ensure verified ---
+async function ensureVerified(user){
+  if(!user.emailVerified){
+    try{
+      await sendEmailVerification(user);
       alert("A verification email has been sent. Please verify your email before continuing.");
-    } catch (err) {
+    } catch(err){
       console.error("Failed to send verification email:", err);
       alert("Could not send verification email. Check console for details.");
     }
     throw new Error("Email not verified");
   }
 }
-
-const tbody = document.getElementById("giftList");
 
 // --- Render gifts ---
 function renderGifts(giftsArray){
@@ -190,14 +190,15 @@ onAuthStateChanged(auth,user=>{
 
 // --- Add Gift ---
 document.getElementById("addGiftBtn").onclick = async ()=>{
+  const user = auth.currentUser;
+  if(!user){ alert("Sign in first"); return; }
+
+  await ensureVerified(user); // ✅ verification check
+
   const name=document.getElementById("giftName").value.trim();
   const link=document.getElementById("giftLink").value.trim();
   const desc=document.getElementById("giftDesc").value.trim();
-  const user = auth.currentUser;
-  if(!user){ alert("Sign in first"); return; }
   if(!name){ alert("Name required"); return; }
-
-  try { await ensureVerified(user); } catch { return; }
 
   const id = name.replace(/\s+/g,"_").toLowerCase();
   const newGiftRef = doc(db,"gifts",id);
@@ -217,7 +218,7 @@ tbody.addEventListener("click",async e=>{
   const user = auth.currentUser;
   if(!user) return;
 
-  try { await ensureVerified(user); } catch { return; }
+  await ensureVerified(user); // ✅ verification check
 
   const id = btn.dataset.id;
   const docRef = doc(db,"gifts",id);
