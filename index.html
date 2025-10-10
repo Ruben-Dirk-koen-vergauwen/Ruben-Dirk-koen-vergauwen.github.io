@@ -36,7 +36,13 @@
 
   <table id="wishlist">
     <thead>
-      <tr><th>Gift</th><th>Link</th><th>Description</th><th>Claimed By</th><th>Action</th></tr>
+      <tr>
+        <th>Gift</th>
+        <th>Link</th>
+        <th>Description</th>
+        <th>Claimed By</th>
+        <th>Action</th>
+      </tr>
     </thead>
     <tbody id="giftList"></tbody>
   </table>
@@ -54,7 +60,7 @@
     authDomain: "wishlist-76d81.firebaseapp.com",
     databaseURL: "https://wishlist-76d81-default-rtdb.europe-west1.firebasedatabase.app",
     projectId: "wishlist-76d81",
-    storageBucket: "wishlist-76d81.firebasestorage.app",
+    storageBucket: "wishlist-76d81.appspot.com",
     messagingSenderId: "981931351135",
     appId: "1:981931351135:web:5fb12021eff67f789c0fea",
     measurementId: "G-NX1LNPV9PR"
@@ -85,24 +91,43 @@
     gifts.forEach(g=>{
       const c = claims[g.id];
       const tr = document.createElement("tr");
-      const canUnclaim = c && user && user.email === c.claimedBy;
-
       if(c) tr.classList.add("claimed");
 
-      tr.innerHTML = `
+      const canUnclaim = c && user && user.email === c.claimedBy;
+
+      // Build row
+      let html = `
         <td>${g.name}</td>
         <td><a href="${g.link}" target="_blank">View</a></td>
         <td>${g.desc}</td>
-        <td class="claimer">${user ? (c ? c.claimedBy : "") : ""}</td>
-        <td>
-          <button class="claim-btn" 
-                  data-id="${g.id}" 
-                  ${(!c || canUnclaim) ? "" : "disabled"}>
-            ${c ? (canUnclaim ? "Unclaim" : "Claimed") : "Claim"}
-          </button>
-        </td>`;
+      `;
+
+      if(user) {
+        html += `
+          <td class="claimer">${c ? c.claimedBy : ""}</td>
+          <td>
+            <button class="claim-btn" 
+                    data-id="${g.id}" 
+                    ${(!c || canUnclaim) ? "" : "disabled"}>
+              ${c ? (canUnclaim ? "Unclaim" : "Claimed") : "Claim"}
+            </button>
+          </td>
+        `;
+      }
+
+      tr.innerHTML = html;
       tbody.appendChild(tr);
     });
+
+    // Hide/show headers
+    const ths = document.querySelectorAll("#wishlist thead th");
+    if(user){
+      ths[3].style.display = "";
+      ths[4].style.display = "";
+    } else {
+      ths[3].style.display = "none";
+      ths[4].style.display = "none";
+    }
   }
 
   // Real-time Firestore listener
@@ -125,7 +150,6 @@
   document.getElementById("signOutBtn").onclick = ()=>signOut(auth);
 
   onAuthStateChanged(auth,user=>{
-    const outBtn=document.getElementById("signOutBtn");
     const userInfo = document.getElementById("userInfo");
     const signInFields = document.getElementById("signInFields");
     const userEmailSpan = document.getElementById("userEmail");
