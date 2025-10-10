@@ -121,7 +121,7 @@ function renderGifts(giftsArray){
     let canClaim = false;
     let canDelete = false;
 
-    // 👑 Owner: only own gifts, no claimed column
+    // 👑 Owner: only own gifts, no claimed column, no grey-out
     if(isOwner(user.email)){
       if(addedByLower === userEmailLower){
         showRow = true;
@@ -140,7 +140,11 @@ function renderGifts(giftsArray){
     if(!showRow) return;
 
     const tr = document.createElement("tr");
-    if(data.claimedBy) tr.classList.add("claimed");
+
+    // 🔧 Only apply greyed-out for friends, not for owner
+    if(!isOwner(user.email) && data.claimedBy) {
+      tr.classList.add("claimed");
+    }
 
     const claimBtnHTML = canClaim
       ? `<button class="claim-btn" data-id="${data.id}">${data.claimedBy && data.claimedBy.toLowerCase() === userEmailLower ? "Unclaim" : "Claim"}</button>`
@@ -160,7 +164,7 @@ function renderGifts(giftsArray){
   });
 }
 
-// Live Firestore listener
+// Firestore live updates
 const giftsRef = collection(db,"gifts");
 onSnapshot(giftsRef,snap=>{
   const giftsArray=[];
@@ -214,7 +218,7 @@ document.getElementById("addGiftBtn").onclick = async ()=>{
   location.reload();
 };
 
-// Claim/Delete actions
+// Claim/Delete
 tbody.addEventListener("click",async e=>{
   const btn = e.target.closest("button");
   if(!btn) return;
