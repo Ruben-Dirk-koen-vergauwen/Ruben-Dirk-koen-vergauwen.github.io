@@ -43,20 +43,28 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
            signOut, sendEmailVerification, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-  import { getFirestore, collection, doc, getDocs, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+  import { getFirestore, collection, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-  // --- Your Firebase config (replace these placeholders) ---
+  // --- Firebase config (replace with your actual config) ---
   const firebaseConfig = {
-apiKey: "AIzaSyBDd3LjeOuorEDAfjZEkJfcxF3gqJJBnmc",
-  authDomain: "wishlist-76d81.firebaseapp.com",
-  databaseURL: "https://wishlist-76d81-default-rtdb.europe-west1.firebasedatabase.app"
+    apiKey: "AIzaSyBDd3LjeOuorEDAfjZEkJfcxF3gqJJBnmc",
+    authDomain: "wishlist-76d81.firebaseapp.com",
+    databaseURL: "https://wishlist-76d81-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "wishlist-76d81",
+    storageBucket: "wishlist-76d81.firebasestorage.app",
+    messagingSenderId: "981931351135",
+    appId: "1:981931351135:web:5fb12021eff67f789c0fea",
+    measurementId: "G-NX1LNPV9PR"
   };
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
 
-  // --- Gift data (static list for now) ---
+  // --- Whitelist of allowed emails ---
+  const whitelist = ["Suzanna.vogel@telenet.be","rubenvergauwen@gmail.com"];
+
+  // --- Gift data ---
   const gifts = [
     {id:"headphones", name:"Noise-cancelling headphones", link:"https://example.com/headphones", desc:"Over-ear wireless, Sony or Bose"},
     {id:"pen", name:"Fountain pen set", link:"https://example.com/pen", desc:"Metal body pen with ink refills"},
@@ -65,7 +73,6 @@ apiKey: "AIzaSyBDd3LjeOuorEDAfjZEkJfcxF3gqJJBnmc",
 
   const tbody = document.getElementById("giftList");
 
-  // Render gifts
   function renderGifts(claims={}) {
     tbody.innerHTML="";
     gifts.forEach(g=>{
@@ -82,7 +89,7 @@ apiKey: "AIzaSyBDd3LjeOuorEDAfjZEkJfcxF3gqJJBnmc",
     });
   }
 
-  // Real-time Firestore listener
+  // Real-time listener for Firestore
   const claimsRef = collection(db, "claims");
   onSnapshot(claimsRef, snap=>{
     const claims={};
@@ -90,7 +97,10 @@ apiKey: "AIzaSyBDd3LjeOuorEDAfjZEkJfcxF3gqJJBnmc",
     renderGifts(claims);
   });
 
-  // Auth buttons
+  // --- Auth buttons ---
+  const emailInput=document.getElementById("email");
+  const passwordInput=document.getElementById("password");
+
   document.getElementById("signUpBtn").onclick = async ()=>{
     const email=emailInput.value,password=passwordInput.value;
     try{
@@ -103,10 +113,6 @@ apiKey: "AIzaSyBDd3LjeOuorEDAfjZEkJfcxF3gqJJBnmc",
   document.getElementById("signInBtn").onclick = ()=>signInWithEmailAndPassword(auth,emailInput.value,passwordInput.value).catch(e=>alert(e.message));
   document.getElementById("signOutBtn").onclick = ()=>signOut(auth);
 
-  const emailInput=document.getElementById("email");
-  const passwordInput=document.getElementById("password");
-
-  // Handle auth state changes
   onAuthStateChanged(auth,user=>{
     const outBtn=document.getElementById("signOutBtn");
     if(user){
@@ -120,13 +126,14 @@ apiKey: "AIzaSyBDd3LjeOuorEDAfjZEkJfcxF3gqJJBnmc",
     }
   });
 
-  // Claim button listener (delegated)
+  // --- Claim button listener ---
   tbody.addEventListener("click",async e=>{
     const btn=e.target.closest(".claim-btn");
     if(!btn) return;
     const user=auth.currentUser;
     if(!user){alert("Sign in first.");return;}
     if(!user.emailVerified){alert("Please verify your email first.");return;}
+    if(!whitelist.includes(user.email)){alert("Your email is not approved to claim gifts.");return;}
 
     const id=btn.dataset.id;
     try{
