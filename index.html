@@ -80,12 +80,26 @@ const db = getFirestore(app);
 
 // Roles & whitelist
 const ownerEmail = "rubenvergauwen@gmail.com";
-const whitelist = ["Suzanna.vogel@telenet.be","vlekje1998@hotmail.be","rubenvergauwen@gmail.com"];
+const whitelist = ["suzanna.vogel@telenet.be","vlekje1998@hotmail.be","rubenvergauwen@gmail.com"];
 
 function isOwner(email){ return email && email.toLowerCase() === ownerEmail.toLowerCase(); }
 function isFriend(email){ 
   if(!email) return false; 
   return whitelist.some(e => e.toLowerCase() === email.toLowerCase()) && !isOwner(email); 
+}
+
+// Send verification email if needed
+async function ensureVerified(user) {
+  if (!user.emailVerified) {
+    try {
+      await user.sendEmailVerification();
+      alert("A verification email has been sent. Please verify your email before continuing.");
+    } catch (err) {
+      console.error("Failed to send verification email:", err);
+      alert("Could not send verification email. Check console for details.");
+    }
+    throw new Error("Email not verified");
+  }
 }
 
 const tbody = document.getElementById("giftList");
@@ -183,6 +197,8 @@ document.getElementById("addGiftBtn").onclick = async ()=>{
   if(!user){ alert("Sign in first"); return; }
   if(!name){ alert("Name required"); return; }
 
+  try { await ensureVerified(user); } catch { return; }
+
   const id = name.replace(/\s+/g,"_").toLowerCase();
   const newGiftRef = doc(db,"gifts",id);
   await setDoc(newGiftRef,{
@@ -200,6 +216,9 @@ tbody.addEventListener("click",async e=>{
   if(!btn) return;
   const user = auth.currentUser;
   if(!user) return;
+
+  try { await ensureVerified(user); } catch { return; }
+
   const id = btn.dataset.id;
   const docRef = doc(db,"gifts",id);
   const docSnap = await getDoc(docRef);
@@ -228,4 +247,3 @@ tbody.addEventListener("click",async e=>{
 </script>
 </body>
 </html>
-
