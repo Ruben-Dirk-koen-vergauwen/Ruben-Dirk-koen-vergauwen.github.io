@@ -136,6 +136,8 @@
     moreGoal(t) { const L = lowFirst(t), to = verbs.has(L.split(' ')[0].toLowerCase()) ? 'to ' + L : 'for ' + L; return ['Write down the first three steps ' + to, 'Plan one free hour ' + to]; }, moreSkill: ['Practise {x} for 30 minutes', 'Watch one lesson on {x}', 'Do one small {x} project'],
     areas: Object.fromEntries('education health sports friends creative home work leisure'.split(' ').map(a => [a, a])),
     say: {
+      started: 'The timer is running.', runs: 'That timer is already running.', paused: 'Paused. Your progress is kept.', idle: 'No timer is running right now.', whole: 'This one has to be done in one go, so stopping sets it back to zero. Use the button if you want that.', noTimer: 'There is no quest with a timer yet. Try “study for 30 minutes”.',
+      timer: k => k === 'fast' ? 'It has a timer. If you stop feeling well, just stop and eat something.' : k ? 'It has a timer that you can pause.' : 'It has a timer that runs in one go.', timers: 'Some have a timer.',
       crisis: "That sounds really heavy, and I haven't made it a quest. I'm only a small app, so please reach out to a person now: someone you trust, your local emergency number if you're in danger, or a crisis line. findahelpline.com lists one for every country.",
       harm: "I won't make a quest out of hurting someone. If things have got this tense, it can help to step away and talk to someone you trust first.",
       unsafe: "I won't make that a quest, because it could really hurt your body. If your weight or eating is on your mind, a doctor or dietitian can help you with it safely.",

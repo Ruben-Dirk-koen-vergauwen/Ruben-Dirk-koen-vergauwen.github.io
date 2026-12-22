@@ -1,6 +1,6 @@
 /* Turns a typed message into quests. The model judges meaning; the language packs in lang/ handle dates and wording. */
 (function (g) {
-  const AREA = ['education', 'health', 'sports', 'friends', 'creative', 'home', 'work', 'leisure'], L = g.Lang, D = g.Days;
+  const AREA = ['education', 'health', 'sports', 'friends', 'creative', 'home', 'work', 'leisure'], L = g.Lang, D = g.Days, U = g.Duration;
   const base = new URL('ai/', document.baseURI).href, sets = {}; let worker = null, sizes = null, M = 'base', P = L.en, now = '';
 
   /* ---------- the models, in a worker when the phone allows it ---------- */
@@ -81,8 +81,9 @@
     passNF: D.R("\\bslagen (?:voor|in|op)\\b|\\b(?:mijn|het|de) (?:\\p{L}+ )?(?:examen|examens|rijexamen|rijbewijs|diploma)\\b.*\\b(?:halen|behalen)\\b|\\bréussir (?:mon|mes|l'|le|la|les|mon année)|\\b(?:avoir|obtenir) (?:mon|ma) (?:bac|diplôme|permis|master|licence)\\b|\\bwinnen\\b.*|\\bgagner (?:le|la|un|une) (?:tournoi|coupe|championnat|match|compétition)"),
     daily: D.R("\\b(?:every day|daily|every week|every morning|for (?:a|one|two|three|\\d+) months?|elke (?:dag|week|ochtend)|iedere (?:dag|week)|dagelijks|(?:een|twee|drie|\\d+) maand(?:en)? lang|tous les jours|chaque (?:jour|semaine|matin)|pendant (?:un|deux|trois|\\d+) mois)\\b"),
     time: D.R("(?<!\\b(?:à|vers|om|rond|tegen|at) )\\b(\\d+(?:[.,]\\d+)?|an?|one|two|three|four|five|six|een|één|twee|drie|vier|vijf|zes|une?|deux|trois|quatre|cinq)\\s*(?:-\\s*)?(h|hrs?|hours?|uur|uren|uurtje|heures?|min|mins|minutes?|minuten|minuutjes)\\b"), half: D.R("\\b(?:half an hour|(?:een )?half uur(?:tje)?|une demi-heure)\\b"), oneHalf: D.R("\\b(?:anderhalf uur|une heure et demie)\\b"), km: D.R('\\b(\\d+(?:[.,]\\d+)?)\\s*(?:k|km|kilomet(?:er|re)s?|kilomètres?)\\b'), foot: D.R('\\b(?:run|jog|lopen|joggen|hardlopen|courir)\\b') };
+  const span = t => U.find(t, P.startsWithVerb(t));
   async function judge(title, fixed) {
-    const { examples: ex, vecs, grams: G } = sets[M], v = await embed(title), q0 = G && grams(title), own = []; for (const f of fixed || []) own.push([dot(v, await embed(f.title)), f]);
+    const { examples: ex, vecs, grams: G } = sets[M], bare = G && span(title) ? U.core(title) : title, v = await embed(bare), q0 = G && grams(bare), own = []; for (const f of fixed || []) own.push([dot(v, await embed(f.title)), f]);
     const all = ex.map((e, i) => [dot(v, vecs[i]) + (G ? .2 * alike(q0, G[i]) : 0), e[0], e[1], e[2], 1]).concat(own.filter(o => o[0] > .55).map(([s, f]) => [Math.min(1, s + .08) + (G ? .2 * alike(q0, grams(f.title)) : 0), f.area, f.tier, f.effort, 4]));
     const max = Math.max(...all.map(a => a[0])), a = {}, r = {};
     for (const [s, ar, ti, , w] of all) { const k = w * Math.exp((s - max) / .05); a[ar] = (a[ar] || 0) + k; r[ti] = (r[ti] || 0) + k; }
@@ -92,12 +93,14 @@
       if (X.big.test(t) && !X.prep.test(t) || X.race.test(t) && X.racing.test(t)) { tier = 'long'; area = 'sports'; }
       if (P !== L.en && X.examAny.test(t) && !P.startsWithVerb(t) || X.exam.test(t) && X.passing.test(t) || X.examEnd.test(t) && !P.startsWithVerb(t) || X.win.test(t) || P !== L.en && X.passNF.test(t)) tier = 'long';
       if (X.daily.test(t)) tier = 'long';
-      const h = t.match(X.time), half = X.half.test(t), m = X.oneHalf.test(t) ? 90 : half && P !== L.en ? 30 : h ? (NUM[h[1]] || parseFloat(h[1].replace(',', '.'))) * (/^[hu]/.test(h[2]) ? 60 : 1) : 0;
+      const h = t.match(X.time), half = X.half.test(t), m = X.oneHalf.test(t) ? 90 : half && P !== L.en ? 30 : h ? (NUM[h[1]] || parseFloat(h[1].replace(',', '.'))) * (/^[hu]/.test(h[2]) ? 60 : 1) : span(title);
       if (m && !X.daily.test(t)) { if (m <= 20) tier = 'short'; else if (tier === 'long') tier = 'mid'; if (m > 75) { tier = 'mid'; set = m <= 130 ? 2 : m <= 240 ? 3 : m <= 420 ? 4 : 5; } }
       const km = t.match(X.km); if (km && tier !== 'long' && X.foot.test(t)) { tier = 'mid'; const n = parseFloat(km[1].replace(',', '.')); set = n < 4 ? 1 : n < 8 ? 2 : n < 13 ? 3 : n < 20 ? 4 : 5; }
     }
     for (const x of all) if (x[2] === tier && x[0] > near) near = x[0];
     let e = 0, w = 0; for (const [s, , ti, ef, k] of all) if (ti === tier) { const q = k * Math.exp((s - near) / .06); e += q * ef; w += q; }
+    if (G && !hard && span(title) && span(title) <= 45 && area !== 'sports') { tier = 'short'; set = span(title) <= 15 ? 2 : span(title) <= 30 ? 3 : 4; }
+    if (span(title) && U.isFast(t)) { tier = 'short'; area = 'health'; set = 3; } /* the same reward however long: longer fasting should not pay more */
     return { tier, area, effort: set || Math.min(5, Math.max(1, Math.round(e / w))), sure: max > .4, v };
   }
   async function closest(phrase, list) {
@@ -105,6 +108,10 @@
     for (const q of list) out.push({ q, s: (q.due && now && q.due > now ? -.04 : 0) + dot(v, await embed(q.title)) + (G ? .15 * alike(G, grams(q.title)) : 0) + Math.min(.3, overlap(phrase, q.title) * .12) });
     return out.sort((a, b) => b.s - a.s);
   }
+
+  const TONGUE = D.R('^(?:spanish|french|dutch|english|german|italian|portuguese|japanese|korean|chinese|arabic|russian|turkish|polish|greek|spaans|frans|nederlands|engels|duits|italiaans|portugees|japans|koreaans|chinees|arabisch|russisch|turks|pools|grieks|espagnol|français|néerlandais|anglais|allemand|italien|portugais|japonais|coréen|chinois|arabe|russe|turc|polonais|grec)$');
+  const CMD = /^(start|begin|hervat|ga verder met|ga door met|resume|continue|démarre|démarrer|lance|commence|reprends|relance)\b\s*(.*)$|^(pauzeer|pauze|pause|onderbreek|mets en pause|mettre en pause|stop|arrête)(?=\s|[.!]|$)\s*(.*)$/i;
+  const TIMER = D.R("^(?:met )?(?:(?:de|the|le|la|mijn|my|mon|a|een|un) )?(?:timer|chrono|chronomètre|minuteur|klok|clock)\\b(?: (?:voor|van|for|of|pour|de|du))?");
 
   /* ---------- lists: "call mom, buy milk and clean the kitchen" ---------- */
   async function pieces(text) {
@@ -134,6 +141,15 @@
       if (q && P.onlyDate(rest) && (w.date || w.month != null)) { if (w.date) return out(Y.set(label(w.date, T)), { actions: [{ do: 'change', id: q.id, due: w.date }] }); return out(Y.day(P.month(w.month)), { ask: { id: q.id, month: w.month } }); }
       if (q && P.noDate(low)) return out(Y.noDate); }
     if (P.thanks.test(low)) return out(Y.thanks); if (P.hi.test(low)) return out(Y.hi); if (P.ok.test(low)) return out(Y.ok);
+    /* "start studying", "pause the timer" */
+    let auto = false; const cmd = text.match(CMD); if (cmd) { const go = !!cmd[1], obj = (cmd[1] ? cmd[2] : cmd[4] ?? '').replace(TIMER, '').replace(/[.!]+$/, '').trim(), named = TIMER.test(cmd[1] ? cmd[2] : cmd[4] ?? ''), timed = open.filter(q => q.timer), on = timed.filter(q => q.run?.at);
+      if (!cmd[3] || !/^(?:stop|arr)/i.test(cmd[3]) || !obj || named) {
+        let l = obj ? (await closest(U.core(obj), timed.map(q => ({ ...q, title: U.core(q.title) })))).filter(x => x.s > .6).map(x => byId(x.q.id)).slice(0, 1) : go ? timed.filter(q => !q.run?.at && c.last.includes(q.id)) : on; if (!l.length && !obj && go) l = timed.filter(q => !q.run?.at && q.run?.ms); if (!l.length && !obj && go) l = timed.filter(q => !q.run?.at);
+        if (l.length === 1) { const q = l[0]; if (go) return out(q.run?.at ? Y.runs : Y.started, { actions: q.run?.at ? [] : [{ do: 'start', id: q.id }], show: [q.id] }); if (!q.run?.at) return out(Y.idle, { show: [q.id] }); return q.timer.split ? out(Y.paused, { actions: [{ do: 'pause', id: q.id }], show: [q.id] }) : out(Y.whole, { show: [q.id] }); }
+        if (l.length > 1) return out(Y.which, { show: l.slice(0, 5).map(q => q.id) });
+        if (!obj && (named || !go)) return out(go ? Y.noTimer : Y.idle);
+        if (go && obj && U.find(obj, true)) { text = obj; auto = true; }
+      } }
     if (P.ideasQ.test(low)) { const lp = c.lifepath, quiet = AREA.slice().sort((a, b) => (lp[a].xp14 - lp[b].xp14) || ((lp[b].last ?? 99) - (lp[a].last ?? 99)) || Math.random() - .5).slice(0, 3), some = Object.values(lp).some(x => x.xp14); return out(some ? Y.quiet(P.areas[quiet[0]], P.areas[quiet[1]]) : Y.fresh, { suggest: quiet.map(a => pick(P.ideas[a])) }); }
     if (P.listQ.test(low)) { const l = open.filter(q => P.listLong.test(low) ? q.tier === 'long' : !P.listToday.test(low) || q.due && q.due <= T).slice(0, 8); return out(l.length ? (l.length === 1 ? Y.open1 : Y.open) : Y.open0, { show: l.map(q => q.id) }); }
     if (P.howQ.test(low)) { const l = AREA.filter(a => c.lifepath[a].xp14).sort((a, b) => c.lifepath[b].xp14 - c.lifepath[a].xp14); return out(l.length ? Y.how(P.areas[l[0]], c.lifepath[l[0]].xp14) : Y.how0); }
@@ -163,15 +179,16 @@
       if ((m = P.move(s)) && (w.date || m.soft)) { const near = m.it ? last.map(q => ({ q, s: 1 })) : await closest(m.obj, open); if (near[0]?.s > .5) { const k = w.date || D.add(T, 1); actions.push({ do: 'change', id: near[0].q.id, due: k }); said.push(Y.moved(label(k, T))); continue; } }
       if (w.date && (m = P.isOn(s))) { const near = await closest(m, longs); if (near[0]?.s > .4 || near.length === 1 && near[0].s > .25) { actions.push({ do: 'change', id: near[0].q.id, due: w.date }); said.push(Y.setQ(near[0].q.title, label(w.date, T))); continue; } }
 
-      const sk = P.skill(s); if (sk) { const j = await judge(P.practise(sk)), k = c.skills.find(x => same(x, sk)); actions.push({ do: 'skill', name: sk, area: j.area }); said.push(k ? Y.skillOld(k) : Y.skill(cap(sk))); suggest.push(...await steps(CRAFTS, P.skills, P.moreSkill, sk, sk)); about = { skill: cap(sk) }; continue; }
+      const sk = P.skill(s); if (sk) { const j = await judge(P.practise(sk)), k = c.skills.find(x => same(x, sk)); if (TONGUE.test(sk)) j.area = 'education'; actions.push({ do: 'skill', name: sk, area: j.area }); said.push(k ? Y.skillOld(k) : Y.skill(cap(sk))); suggest.push(...await steps(CRAFTS, P.skills, P.moreSkill, sk, sk)); about = { skill: cap(sk) }; continue; }
       if (P.question(part, w.rest)) { if (solo) return out(Y.question); continue; }
 
       /* a new quest */
       const title = P.title(s).slice(0, 140); if ((title.match(/\p{L}/gu) || []).length < 2) { if (solo) return out(Y.tell); continue; }
       const dup = open.find(q => same(q.title, title)); if (dup) { show.push(dup.id); said.push(w.date && w.date !== dup.due ? Y.dupMoved(label(w.date, T)) : Y.dup); if (w.date && w.date !== dup.due) actions.push({ do: 'change', id: dup.id, due: w.date }); continue; }
-      const j = await judge(title, c.fixed), ref = 'n' + n++, due = w.date && w.date >= T ? w.date : j.tier === 'short' && w.month == null ? T : null, hint = c.hint || {}, goal = j.tier === 'long' ? null : hint.goal && longs.some(q => q.id === hint.goal) ? hint.goal : await goalFor(title, j, longs);
+      const min = span(title); if (min > U.MAXFAST && U.isFast(title) && !FAITH.test(text)) return out(Y.unsafe, { calm: true });
+      const j = await judge(title, c.fixed), ref = 'n' + n++, timer = min && j.tier !== 'long' ? { min, split: U.keeps(title) } : null, due = w.date && w.date >= T ? w.date : j.tier === 'short' && w.month == null ? T : null, hint = c.hint || {}, goal = j.tier === 'long' ? null : hint.goal && longs.some(q => q.id === hint.goal) ? hint.goal : await goalFor(title, j, longs);
       const skills = await skillsFor(title, j, c.skills); if (hint.skill && c.skills.some(x => same(x, hint.skill)) && !skills.some(x => same(x, hint.skill))) skills.unshift(hint.skill);
-      actions.push({ do: 'add', ref, title, tier: j.tier, area: j.area, effort: j.effort, due, goal, skills: skills.slice(0, 2), doneOn: null }); made.push({ title, j, due, month: w.month, goal, ref });
+      actions.push({ do: 'add', ref, title, tier: j.tier, area: j.area, effort: j.effort, due, goal, skills: skills.slice(0, 2), doneOn: null, ...(timer && { timer }), ...(timer && auto && { go: true }) }); made.push({ title, j, due, month: w.month, goal, ref, timer });
     }
 
     /* a new goal picks up open quests that already help with it, then those typed in the same message */
@@ -183,6 +200,7 @@
       if (x.j.tier === 'long') { ask = x.due ? null : { ref: x.ref, month: x.month }; said.push(Y.long + (x.due ? '' : ' ' + (x.month != null ? Y.day(P.month(x.month)) : P.event.test(x.title) ? Y.when : Y.reach))); suggest.push(...await steps(GOALS, P.steps, P.moreGoal(x.title), x.title, P.topic(x.title))); about = { ref: x.ref }; }
       else said.push(!x.j.sure ? Y.unsure : (x.due ? Y.addedFor(label(x.due, T)) : Y.added) + (goalName ? ' ' + Y.helps(goalName) : '')); }
     else if (made.length) { said.push(Y.addedN(made.length) + (goalName ? ' ' + Y.helpsSome(goalName) : '')); const f = fresh.find(x => !x.due); if (f) { ask = { ref: f.ref, month: f.month }; said.push(Y.whenIs(f.title)); } }
+    if (made.length === 1 && made[0].timer) said.push(auto ? Y.started : Y.timer(U.isFast(made[0].title) ? 'fast' : made[0].timer.split)); else if (made.some(x => x.timer)) said.push(Y.timers);
     if (linked) said.push(Y.linked(linked));
     if (!actions.length && !show.length) return out(Y.tell);
     let uniq = [...new Set(said)]; if (uniq.includes(Y.marked)) uniq = uniq.filter(x => x !== Y.logged); return { reply: uniq.slice(0, 4).join(' '), actions, suggest: suggest.slice(0, 3), show, ask, about };
