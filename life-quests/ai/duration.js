@@ -30,6 +30,8 @@ window.Duration = (() => {
   }
   /* the activity without its duration: "30 min studeren" becomes "studeren" */
   const core = t => { let s = t; for (const k of ['range', 'hourHalf', 'andHalf', 'q3', 'q1', 'half', 'both', 'hours', 'mins']) if (re[k].test(s)) { s = s.replace(re[k], ' '); break; } s = s.replace(/\s+/g, ' ').trim().replace(R("^(?:een |a |an |une? )?(?:lange?|long|durant|pendant|of|de|d'|for|voor|à)\\s+"), '').replace(R("\\s+(?:for|voor|pendant|durant|van|de|gedurende|lang)$"), '').trim(); return s.length > 2 ? s : t; };
+  /* the same title with another duration: "30 min studeren" becomes "45 min studeren" */
+  const swap = (t, to) => { for (const k of ['hourHalf', 'andHalf', 'q3', 'q1', 'half', 'both', 'hours', 'mins']) { const m = t.match(re[k]); if (m) return t.replace(m[0], to); } return t; };
   const isFast = t => re.fast.test(t.toLowerCase());
-  return { find, core, isFast, MAXFAST: 960, /* a pause keeps the progress, unless stopping halfway defeats the purpose */ keeps: t => !isFast(t) && !re.whole.test(t.toLowerCase()) };
+  return { find, swap, core, isFast, MAXFAST: 960, /* a pause keeps the progress, unless stopping halfway defeats the purpose */ keeps: t => !isFast(t) && !re.whole.test(t.toLowerCase()) };
 })();

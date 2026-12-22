@@ -63,6 +63,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 <symbol id="more-i" viewBox="0 0 24 24"><path d="M12 5.500v.01M12 12v.01M12 18.500v.01" stroke-width="3.600"/></symbol>
 <symbol id="mic-i" viewBox="0 0 24 24"><path d="M12 3.500a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3zM5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></symbol>
 <symbol id="shut" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M5 3v19" stroke-width="3"/><path d="M6.500 4h13l-4 5 4 5h-13z" fill="currentColor"/></symbol>
 <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
 </svg>
 
@@ -102,7 +103,10 @@ main{flex:1;overflow:hidden;display:flex;flex-direction:column}
 #form{display:flex;gap:8px;align-items:flex-end;background:var(--soft);border:2px solid var(--line);border-radius:26px;padding:4px}#form:focus-within{border-color:var(--accent)}
 #draft{flex:1;border:0;background:none;outline:0;resize:none;font:inherit;color:inherit;padding:10px 0 10px 14px;max-height:140px;min-height:44px;field-sizing:content}#draft::placeholder{color:var(--dim);opacity:1}
 #send{flex:none;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--on);display:grid;place-items:center}#send svg{width:22px;height:22px}
-#mic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--accent)}#mic svg{width:24px;height:24px}#mic[aria-pressed=true]{background:var(--late);color:var(--bg);animation:listen 1.2s ease-in-out infinite}@keyframes listen{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--late) 30%,transparent)}}
+#mic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;z-index:1}#mic svg{width:24px;height:24px;pointer-events:none}
+#form.ear #draft:not(:placeholder-shown)~#mic,#form.ear #draft:placeholder-shown~#send,#form.talking #send,#form.talking #draft{display:none}#form.talking{border-color:var(--accent);align-items:center;-webkit-user-select:none;user-select:none}
+#form.talking #mic{scale:1.45;translate:var(--dx,0) 0;box-shadow:0 0 0 0 var(--accent);animation:listen 1.3s ease-out infinite}#form.waiting #mic{animation:none;opacity:.6}@keyframes listen{to{box-shadow:0 0 0 14px #0000}}
+#talk{flex:1;overflow:hidden;min-height:44px;padding:6px 14px 5px;display:flex;flex-direction:column;justify-content:center;gap:3px}#talktext{max-height:4.500em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;line-height:1.35;font-weight:500;overflow-wrap:anywhere}#talkhint{color:var(--dim);font-size:14px;transform:translateX(var(--hx,0));opacity:var(--ho,1)}
 #note{background:var(--soft);font-size:14px;padding-block:9px}
 </style>
 <main>
@@ -151,6 +155,14 @@ main{flex:1;overflow:hidden;display:flex;flex-direction:column}
 .day i{background:var(--c);color:var(--i);display:grid;place-items:center;box-shadow:inset 0 -4px 0 #0002}.day i svg{width:min(24px,62%);height:auto;aspect-ratio:1}
 .face>span{place-self:center;font:700 calc(15px*var(--hs)) var(--head);color:var(--num)}.day[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px;z-index:1}
 .day .pawn{position:absolute;inset:auto 3px 3px auto;width:32%;height:auto;fill:var(--ink);stroke:var(--bg);stroke-width:2}
+/* days ahead: pale while empty, tinted with something due, and a full tile with a flag for a long-term goal */
+.day.next .face{opacity:.62}.day.next{background:none}.day.next .face>span{width:100%;height:100%;display:grid;place-content:center;text-align:center;background:var(--field);border-radius:var(--r-day)}.face>span small{display:block;font-size:.72em;line-height:1}
+.day.next:not(.plan) .face{display:grid}.day.plan .face{opacity:1}.day.plan i{border-radius:0;background:var(--c);align-items:start;padding-top:12%;box-shadow:none}
+@supports (color:color-mix(in srgb,red,blue)){.day.plan:not(.goal) i{background:color-mix(in srgb,var(--c) 24%,var(--bg));color:color-mix(in srgb,var(--c) 62%,var(--ink))}.day.plan:not(.goal) em{color:var(--ink)}}
+.day.plan i svg{width:min(19px,52%)}.day em{position:absolute;inset:auto 0 7%;text-align:center;font:700 calc(12px*var(--hs))/1 Gabarito,system-ui,sans-serif;color:var(--i)}.day em u{text-decoration:none;margin-left:3px;padding:0 4px;border-radius:6px;background:var(--ink);color:var(--bg)}
+.day.goal{overflow:visible;z-index:1;scale:1.13;outline:2.5px solid var(--accent);outline-offset:1px}.day.goal i{border-radius:var(--r-day)}.day.goal[aria-pressed=true]{outline-color:var(--ink);outline-width:3.500px}.flag{position:absolute;right:-7px;top:-11px;width:21px;height:21px;color:var(--accent);filter:drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 1px var(--bg))}.flag svg{display:block;width:100%;height:100%}
+#goals{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:16px -16px 0;padding:2px 16px}#goals button{flex:0 0 auto;max-width:86%;display:flex;gap:10px;align-items:center;min-height:56px;padding:8px 16px 8px 12px;border-radius:14px;background:var(--c);color:var(--i)}#goals button:only-child{flex:1;max-width:100%}#goals svg{flex:none;width:26px;height:26px}#goals b{display:block;font:700 calc(17px*var(--hs))/1.15 var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#goals span span{font-size:14px}
+#dayinfo .sub{font-weight:600;font-size:14px;color:var(--dim);margin:14px 0 6px}#dayinfo .sub:first-of-type{margin-top:0}
 #dayinfo{margin-bottom:34px}#dayinfo h2{font-size:18px;margin-bottom:8px}
 .seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px}.seg button{min-height:40px;padding:0 13px;border-radius:9px;font-weight:600;font-size:14px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .ar{display:grid;grid-template-columns:40px minmax(0,1fr);gap:3px 12px;align-items:center;padding:10px 0}.ar>div:nth-child(2){display:flex;justify-content:space-between;gap:10px;font-weight:600}.ar .tok{grid-row:span 2}
@@ -158,8 +170,9 @@ main{flex:1;overflow:hidden;display:flex;flex-direction:column}
 </style>
 <section class="view" id="v-path" role="tabpanel" aria-labelledby="tab-path" hidden><div class="wrap">
   <h1 id="finding"></h1><p class="dim" id="finding2" style="margin-top:8px"></p>
-  <div id="days" role="group" aria-label="The last six weeks, one tile a day, newest first"></div>
-  <p class="sm dim" style="margin-bottom:18px">One tile is one day, and the pawn stands on today. Tap a tile to see what you did.</p>
+  <div id="goals" role="group" aria-label="Long-term goals ahead" hidden></div>
+  <div id="days" role="group" aria-label="Six weeks, one tile a day, from the past at the bottom to the days ahead at the top"></div>
+  <p class="sm dim" style="margin-bottom:18px">The path climbs from the past to the days ahead, and the pawn stands on today. Tap a day to see what you did or what is due.</p>
   <div id="dayinfo"></div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>By area</h2><div class="seg" id="range" role="group" aria-label="Period"><button data-r="7">7 days</button><button data-r="14">14 days</button><button data-r="30">30 days</button></div></div>
   <div id="bars" style="margin-top:10px"></div><p class="sm dim" id="barnote"></p>
@@ -176,7 +189,7 @@ main{flex:1;overflow:hidden;display:flex;flex-direction:column}
   <div id="skills"></div><form id="addskill"><input id="skillname" maxlength="40" placeholder="Or add one by name" aria-label="Skill name"><button class="btn go">Add skill</button></form></div></section>
 
 <div id="dock"><div class="wrap"><div id="today"></div>
-  <form id="form"><textarea id="draft" rows="1" placeholder="I want to…" aria-label="What do you want to do?" maxlength="1500" enterkeyhint="send"></textarea><button type="button" id="mic" aria-label="Say it" hidden><svg class="i"><use href="#mic-i"/></svg></button><button id="send" aria-label="Send"><svg class="i"><use href="#up"/></svg></button></form></div></div>
+  <form id="form"><textarea id="draft" rows="1" placeholder="I want to…" aria-label="What do you want to do?" maxlength="1500" enterkeyhint="send"></textarea><div id="talk" hidden><div id="talktext" aria-live="polite"></div><div id="talkhint"><span>‹</span> <span id="talksay">Swipe left to cancel</span></div></div><button type="button" id="mic" aria-label="Hold to talk" hidden><svg class="i"><use href="#mic-i"/></svg></button><button id="send" aria-label="Send"><svg class="i"><use href="#up"/></svg></button></form></div></div>
 </main>
 
 <style>
@@ -209,6 +222,7 @@ dialog input[type=date]{-webkit-appearance:none;appearance:none;display:flex;ali
 [data-scene] .tok{width:44px;height:44px}[data-scene] .tok.s{width:28px;height:28px}[data-scene] .lvl{width:54px;height:54px;font-size:calc(22px*var(--hs))}[data-scene] .pips i{width:11px;height:11px}
 [data-look=snow] .lvl{padding-top:12px}[data-look=snow] .sk .big{padding-top:14px}
 .face{display:contents}[data-scene] .face{display:grid;grid-auto-flow:column;grid-auto-columns:var(--cols);background:var(--field);height:100%}[data-scene] .day{display:block;background:none;overflow:visible}[data-scene] .face>span{place-self:center}[data-scene] .day[aria-pressed=true]{outline:0;filter:drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink))}
+[data-scene] .day.next .face>span{border-radius:0}[data-scene] .day.goal{outline:0;filter:drop-shadow(0 0 1px var(--accent)) drop-shadow(0 0 1px var(--accent)) drop-shadow(0 0 1px var(--accent))}[data-scene] .day.goal i{border-radius:0}
 [data-scene] .day .pawn{inset:auto auto 3% 50%;width:64%;translate:-50% 0;stroke:none;filter:drop-shadow(0 1px 1px #0008)}
 [data-scene] .wk:not(:last-child)::after{width:9px;height:9px;border-radius:50%;margin-inline:calc(50%/7 - 4.500px)}[data-scene] .wk.r:not(:last-child)::after{right:0}[data-scene] .wk.l:not(:last-child)::after{left:0}
 :is([data-look=keep],[data-look=isles]) :is(.num,.done,.earned,.trail b){font-family:Gabarito,system-ui,sans-serif}
@@ -263,7 +277,7 @@ dialog input[type=date]{-webkit-appearance:none;appearance:none;display:flex;ali
   <p class="sm dim">Quests you type here in the browser don’t move to the Home Screen app.</p><button class="btn" id="skip" style="margin-top:14px">Use it in the browser anyway</button></div></div>
 <div id="toast" role="status" hidden></div>
 
-<script src="store.js"></script><script src="sound/list.js"></script><script src="sound.js"></script><script src="lang/days.js"></script><script src="lang/en.js"></script><script src="lang/nl.js"></script><script src="lang/fr.js"></script><script src="lang/screens.js"></script><script src="ai/duration.js"></script><script src="ai/engine.js"></script><script src="ai/brain.js"></script>
+<script src="store.js"></script><script src="sound/list.js"></script><script src="sound.js"></script><script src="lang/days.js"></script><script src="lang/en.js"></script><script src="lang/nl.js"></script><script src="lang/fr.js"></script><script src="lang/screens.js"></script><script src="ai/duration.js"></script><script src="ai/edit.js"></script><script src="ai/engine.js"></script><script src="ai/brain.js"></script>
 <script>
 {
 /* ---------- rules of the game: change XP, levels and areas here ---------- */
@@ -321,10 +335,10 @@ function burst(q,big){if(matchMedia('(prefers-reduced-motion:reduce)').matches)r
 /* ---------- the on-device AI reads the message and returns actions (ai/brain.js) ---------- */
 function context(m){const t=today(),all=quests(),d=all.filter(q=>q.status==='done'),lp={};for(const a in AREAS){const x=d.filter(q=>q.area===a);lp[a]={xp14:x.filter(q=>gap(key(q.closed),t)<14).reduce((n,q)=>n+worth(q),0),last:x.length?Math.min(...x.map(q=>gap(key(q.closed),t))):null}}
   const ai=msgs().filter(x=>x.role==='ai').pop();
-  return{lang:ui.lang,today:t,open:all.filter(q=>q.status==='open').sort((a,b)=>b.created-a.created),skills:[...S.skills.values()].map(s=>s.name),lifepath:lp,last:ai?.cards||[],ask:ai?.ask||null,hint:m?.for||null,fixed:all.filter(q=>q.fixed).sort((a,b)=>b.fixed-a.fixed).slice(0,60).map(q=>({title:q.title,tier:q.tier,effort:q.effort,area:q.area}))}}
+  return{lang:ui.lang,today:t,open:all.filter(q=>q.status==='open').sort((a,b)=>b.created-a.created),skills:[...S.skills.values()].map(s=>s.name),closed:all.filter(q=>q.status!=='open').sort((a,b)=>b.closed-a.closed).slice(0,40),xp:XP,lifepath:lp,last:ai?.cards||[],ask:ai?.ask||null,hint:m?.for||null,fixed:all.filter(q=>q.fixed).sort((a,b)=>b.fixed-a.fixed).slice(0,60).map(q=>({title:q.title,tier:q.tier,effort:q.effort,area:q.area}))}}
 
 function apply(r){
-  const acts=Array.isArray(r?.actions)?r.actions.filter(a=>a&&typeof a==='object').slice(0,25):[],cards=[],sk=[],ref={},wins=[];
+  const gone=[],before=new Map;const acts=Array.isArray(r?.actions)?r.actions.filter(a=>a&&typeof a==='object').slice(0,25):[],cards=[],sk=[],ref={},wins=[];
   const id=x=>ref[x]||(S.quests.has(x)?x:null),rank=a=>a.do==='skill'?0:a.do==='add'&&a.tier==='long'?1:2,stamp=(d)=>isDay(d)&&d<today()?from(d).getTime():Date.now();
   const names=l=>(Array.isArray(l)?l:[]).map(n=>skillNamed(String(n))?.name).filter(Boolean).slice(0,2);
   for(const a of acts.sort((x,y)=>rank(x)-rank(y))){
@@ -334,11 +348,14 @@ function apply(r){
     else{const n=id(a.id);if(!n||!S.quests.has(n))continue;
       if(a.do==='finish'){wins.push([n,stamp(a.on)]);cards.push(n)}
       else if(a.do==='fail'){fail(n);cards.push(n)}
-      else if(a.do==='remove')remove(n);
+      else if(a.do==='remove'){gone.push([n,S.quests.get(n)]);del('quests',n)}
+      else if(a.do==='reopen'){const q={...S.quests.get(n),status:'open'};delete q.closed;delete q.xp;put('quests',n,q);cards.push(n)}
       else if(a.do==='start')startTimer(n);
       else if(a.do==='pause')pauseTimer(n);
-      else if(a.do==='change'){const p={};if(a.title)p.title=String(a.title).slice(0,140);if(XP[a.tier])p.tier=a.tier;if(+a.effort)p.effort=a.effort;if(AREAS[a.area])p.area=a.area;if('due'in a)p.due=isDay(a.due)?a.due:null;if('goal'in a)p.parent=id(a.goal)===n?null:id(a.goal);if(a.skills)p.skills=names(a.skills);patch(n,p);if(!a.quiet)cards.push(n)}}}
+      else if(a.do==='change'){if(a.told&&!before.has(n))before.set(n,S.quests.get(n));const p={};if(a.title)p.title=String(a.title).slice(0,140);if(XP[a.tier])p.tier=a.tier;if(+a.effort)p.effort=Math.min(5,Math.max(1,Math.round(a.effort)));if('timer'in a){p.timer=mend(a.timer);if(!p.timer)p.run=null}if(p.tier==='long'){p.parent=null;p.timer=null;p.run=null}if(a.told&&(p.tier||p.effort||p.area))p.fixed=Date.now();if(AREAS[a.area])p.area=a.area;if('due'in a)p.due=isDay(a.due)?a.due:null;if('goal'in a&&p.tier!=='long')p.parent=id(a.goal)===n?null:id(a.goal);if(a.skills)p.skills=names(a.skills);patch(n,p);if(!a.quiet)cards.push(n)}}}
   for(const[n,w]of wins)finish(n,w);
+  if(gone.length)toast(T('Deleted'),gone.length>1?plural(gone.length,'quest'):gone[0][1].title,()=>gone.forEach(([n,q])=>put('quests',n,q)));
+  else if(before.size&&!wins.length)toast(T('Changed'),Q([...before.keys()][0])?.title||'',()=>before.forEach((q,n)=>put('quests',n,q)));
   beat();
   return{cards:[...new Set([...cards,...r.show||[]])],skills:[...new Set(sk)],id}}
 
@@ -349,7 +366,7 @@ function say(text,hint){text=text.trim();if(!text)return;const id=uid();
 function ask(id,text){temp.set(id,{wait:true});render();bottom();
   line=line.then(async()=>{await started;
     try{const r=await Brain.think(text,context(S.chat.get(id))),o=apply(r),about=r.about?.ref?{goal:o.id(r.about.ref)}:r.about||null,q=r.ask?.id||r.ask?.ref&&o.id(r.ask.ref);temp.delete(id);
-      put('chat',uid(),{role:'ai',text:r.reply,cards:o.cards,skills:o.skills,suggest:r.suggest,at:Date.now(),...(about&&{about}),...(q&&{ask:{id:q,month:r.ask.month??null}})});
+      put('chat',uid(),{role:'ai',text:r.reply,cards:o.cards,skills:o.skills,suggest:r.suggest,at:Date.now(),...(about&&{about}),...(r.ask?.edit?{ask:r.ask}:q&&{ask:{id:q,month:r.ask.month??null}})});
       const m=msgs();if(m.length>120)m.slice(0,m.length-100).forEach(x=>del('chat',x.id))}
     catch(e){console.error(e);temp.set(id,{text,err:T("The AI couldn't start. Your message is still here.")})}
   }).then(()=>{render();bottom()})}
@@ -408,13 +425,21 @@ function drawQuests(){if(!$('due').contains(document.activeElement)||document.ac
   if(d.length)h+=`<div class="sec"><div><h2>${T('Finished')}</h2><span class="sm dim">${d.length}</span></div><div id="finished">${d.slice(0,ui.more).map(q=>row(q).replace(/<\/div>$/,q.tier==='long'?'</div>':`<button class="again" data-act="again">${T('Do again')}</button></div>`)).join('')}</div>${d.length>ui.more?`<button class="btn" data-act="more" style="margin-top:12px">${T('Show more')}</button>`:''}</div>`;
   $('lists').innerHTML=h}
 
-function drawPath(){const t=today(),d=done(),by={};for(const q of d)(by[key(q.closed)]??=[]).push(q);if(!ui.day||ui.day>t)ui.day=t;
+/* six weeks as a path that climbs: 20 days back at the bottom, today at the left of the third row from below, 21 days ahead above it */
+const BACK=20,AHEAD=21,STEP=[c=>15+c,c=>14-c,c=>1+c,c=>-c,c=>c-13,c=>-14-c];
+function drawPath(){const t=today(),all=quests(),d=all.filter(q=>q.status==='done'),by={},due={};for(const q of d)(by[key(q.closed)]??=[]).push(q);for(const q of all)if(q.status==='open'&&q.due)(due[q.due]??=[]).push(q);
+  if(!ui.day||ui.day<plus(t,-BACK)||ui.day>plus(t,AHEAD))ui.day=t;const heavy=(a,b)=>(b.tier==='long')-(a.tier==='long')||worth(b)-worth(a);
   const world=Themes.by(Themes.now).scene,pawn=world?Scenes.pawn(Themes.now).replace('<svg','<svg class="pawn"'):'<svg class="pawn" viewBox="0 0 20 28" aria-hidden="true"><path d="M10 2a5 5 0 0 1 3.200 8.800C14 16 15 19 18 22v4H2v-4c3-3 4-6 4.800-11.200A5 5 0 0 1 10 2z"/></svg>';
-  let h='';for(let w=0;w<6;w++){const r=w%2===0,ds=[0,1,2,3,4,5,6].map(i=>plus(t,-(w*7+i)));if(!r)ds.reverse();
-    h+=`<div class="wk ${r?'r':'l'}">`+ds.map(k=>{const l=by[k]||[],s={};l.forEach(q=>s[q.area]=(s[q.area]||0)+worth(q));const as=Object.keys(s).sort((a,b)=>s[b]-s[a]).slice(0,3);
-      return`<button class="day" style="--cols:minmax(0,1fr)" data-day="${k}" aria-pressed="${k===ui.day}" aria-label="${esc(from(k).toLocaleDateString(LC(),{day:'numeric',month:'long'}))}, ${l.length?T('{q} done: ',{q:plural(l.length,'quest')})+as.map(a=>T(AREAS[a][0])).join(', '):T('nothing done')}"><span class="face">${as.map(a=>`<i style="${col(a)}">${ico(a)}</i>`).join('')||`<span>${k===t?'':from(k).getDate()}</span>`}</span>${k===t?pawn:''}</button>`}).join('')+'</div>'}
-  $('days').innerHTML=h;
-  const l=(by[ui.day]||[]).sort((a,b)=>b.closed-a.closed);$('dayinfo').innerHTML=`<h2>${esc(nice(ui.day))}</h2>`+(l.map(row).join('')||`<p class="none">${T(ui.day===t?'Nothing finished yet today.':'Nothing finished this day.')}</p>`);
+  const tile=k=>{const l=by[k]||[],p=(due[k]||[]).sort(heavy),later=k>t,goal=k>=t&&p[0]?.tier==='long',n=from(k).getDate(),s={};
+    for(const q of later?p:l)s[q.area]=(s[q.area]||0)+(q.tier==='long'?1e6:0)+worth(q);let as=Object.keys(s).sort((a,b)=>s[b]-s[a]).slice(0,later?2:3);if(goal)as=[p[0].area];
+    const num=n===1?`<small>${esc(from(k).toLocaleDateString(LC(),{month:'short'}).replace('.',''))}</small>`:'',say=esc(from(k).toLocaleDateString(LC(),{day:'numeric',month:'long'}))+', '+[l.length&&T('{q} done: ',{q:plural(l.length,'quest')})+as.map(a=>T(AREAS[a][0])).join(', '),p.length&&T('{q} due',{q:plural(p.length,'quest')}),goal&&T('Long-term')+': '+esc(p[0].title)].filter(Boolean).join(', ');
+    return`<button class="day ${later?'next':''} ${later&&p.length?'plan':''} ${goal?'goal':''}" style="--cols:minmax(0,1fr)" data-day="${k}" aria-pressed="${k===ui.day}" aria-label="${l.length||p.length?say:say+T(later?'nothing due':'nothing done')}"><span class="face">${as.map(a=>`<i style="${col(a)}">${ico(a)}</i>`).join('')||`<span>${k===t?'':n+num}</span>`}</span>${later&&as.length?`<em style="${col(as[0])}">${n}${p.length>1?`<u>${p.length}</u>`:''}</em>`:''}${goal?`<span class="flag">${ico('flag')}</span>`:''}${k===t?pawn:''}</button>`};
+  $('days').innerHTML=STEP.map((f,w)=>`<div class="wk ${w%2?'r':'l'} ${w<3?'up':''}">${[0,1,2,3,4,5,6].map(c=>tile(plus(t,f(c)))).join('')}</div>`).join('');
+  /* every long-term goal with a date, also the ones further away than the path shows */
+  const G=all.filter(q=>q.status==='open'&&q.tier==='long'&&q.due&&q.due>=t).sort(byDue);
+  $('goals').innerHTML=G.map(q=>{const n=gap(t,q.due);return`<button ${n<=AHEAD?`data-goal="${q.due}"`:`data-id="${esc(q.id)}" data-act="show"`} style="${col(q.area)}">${ico('flag')}<span><b>${esc(q.title)}</b><span>${esc(nice(q.due))}${n>1?', '+T('{n} days to go',{n}):''}</span></span></button>`}).join('');$('goals').hidden=!G.length;
+  const k=ui.day,l=(by[k]||[]).sort((a,b)=>b.closed-a.closed),o=(due[k]||[]).sort(heavy),near=Math.abs(gap(t,k))<2,full=Screens.cap(from(k).toLocaleDateString(LC(),{weekday:'long',day:'numeric',month:'long'}));
+  $('dayinfo').innerHTML=`<h2>${esc(near?nice(k):full)}</h2>`+(o.length?(l.length||k<=t?`<p class="sub">${T(k<t?'Was due, not done':'To do')}</p>`:'')+o.map(q=>q.tier==='long'?big(q):row(q)).join(''):'')+(l.length?(o.length?`<p class="sub">${T('Done')}</p>`:'')+l.map(row).join(''):'')+(o.length||l.length?'':`<p class="none">${T(k>t?'Nothing is due this day yet.':k===t?'Nothing due and nothing finished yet today.':'Nothing finished this day.')}</p>`);
   const R=ui.range,sum=(a,x,y)=>d.filter(q=>{const g=gap(key(q.closed),t);return q.area===a&&g>=x&&g<y}).reduce((n,q)=>n+worth(q),0);
   const A=Object.keys(AREAS).map(a=>({a,now:sum(a,0,R),was:sum(a,R,2*R),last:Math.min(...d.filter(q=>q.area===a).map(q=>gap(key(q.closed),t)))})).sort((x,y)=>y.now-x.now||y.was-x.was),max=Math.max(1,...A.flatMap(x=>[x.now,x.was]));
   const quiet=A.filter(x=>isFinite(x.last)&&x.last>=10).sort((x,y)=>y.last-x.last)[0],tot=A.reduce((n,x)=>n+x.now,0);
@@ -461,12 +486,15 @@ $('addskill').addEventListener('submit',e=>{e.preventDefault();if(addSkill($('sk
 /* ---------- input ---------- */
 const send=()=>{const v=$('draft').value;if(!v.trim())return;$('draft').value='';Sound.play('send');say(v)};
 $('form').addEventListener('submit',e=>{e.preventDefault();send()});$('draft').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
-document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.tab)};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){ui.day='';go(b.dataset.tab)}};
 $('due').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.late)ui.late=!ui.late;else{const w=b.dataset.w;ui.when=w&&w===ui.when?'':w;ui.late=false;if(w==='day')ui.on||=plus(today(),1);if(w==='span'&&!ui.a&&!ui.b){ui.a=today();ui.b=plus(today(),6)}}
   ui.more=20;drawQuests();if(b.dataset.w){$('due').querySelector(`[data-w="${b.dataset.w}"]`)?.focus({preventScroll:true});if(ui.when==='day')try{$('due').querySelector('input').showPicker()}catch{}}};
 $('due').onchange=e=>{const k=e.target.dataset.d;if(!k)return;if(k==='on'&&!isDay(e.target.value)){e.target.value=ui.on;return}ui[k]=isDay(e.target.value)?e.target.value:'';drawQuests()};
 $('find').oninput=e=>{ui.find=e.target.value;drawQuests()};$('areas').onclick=e=>{const b=e.target.closest('button');if(b){const x=$('areas').scrollLeft;ui.area=b.dataset.a;drawQuests();$('areas').scrollLeft=x}};
-$('days').onclick=e=>{const b=e.target.closest('.day');if(b){ui.day=b.dataset.day;drawPath();document.querySelector(`[data-day="${ui.day}"]`)?.focus({preventScroll:true})}};
+$('days').onclick=e=>{const b=e.target.closest('.day');if(b){pickDay(b.dataset.day)}};
+/* shows the day, and brings what is under it into sight when that falls below the screen */
+function pickDay(k){ui.day=k;drawPath();document.querySelector(`[data-day="${k}"]`)?.focus({preventScroll:true});const v=$('v-path'),low=v.getBoundingClientRect().bottom,i=$('dayinfo').getBoundingClientRect(),want=Math.min(i.height,190)+i.top-low+12;if(want>0)v.scrollBy({top:want,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+$('goals').onclick=e=>{const b=e.target.closest('[data-goal]');if(b){Sound.play('tap');pickDay(b.dataset.goal)}};
 $('range').onclick=e=>{const b=e.target.closest('button');if(b){ui.range=+b.dataset.r;drawPath()}};
 $('skills').onclick=e=>{const b=e.target.closest('[data-sk]');if(b)editSkill(b.dataset.sk)};
 document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('[data-id]')?.dataset.id,mid=b.closest('[data-msg]')?.dataset.msg,m=S.chat.get(mid);
@@ -486,7 +514,7 @@ function drawThemes(){$('themes').innerHTML=Themes.LIST.map(t=>{const v=Themes.v
 $('themes').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;const t=Themes.by(b.dataset.th),n=$('themenote'),x=$('menu').scrollTop;Themes.apply(t.id);Sound.play('tab');
   if(free(t)){prefs.theme=t.id;keepPrefs();try{localStorage.setItem('look',t.id)}catch{}n.hidden=true}else{n.hidden=false;n.textContent=t.price?T(window.Native?.buy?'This is a preview.':'This is a preview. You will be able to buy {t} for {p} in the Android app, through Google Play.',{t:T(t.name),p:money(t.price)}):T('This is a preview. You get {t} at level {n}. You are at level {l}.',{t:T(t.name),n:t.level,l:levelOf(total(),PLAYER)});if(t.price&&window.Native?.buy)Native.buy(t.id)}
   drawThemes();$('menu').scrollTop=x;if(!n.hidden)n.scrollIntoView({block:'nearest'});$('themes').querySelector(`[data-th="${t.id}"]`).focus({preventScroll:true})};
-$('menu').addEventListener('close',()=>{ear?.abort?.();const mine=prefs.theme||'board';if(Themes.now!==mine)Themes.apply(mine)});
+$('menu').addEventListener('close',()=>{const mine=prefs.theme||'board';if(Themes.now!==mine)Themes.apply(mine)});
 /* Google Play calls this once buying is connected: the full list of paid themes this person owns */
 window.lifeOwned=ids=>{owned.clear();for(const i of ids)owned.add(i);keepPrefs();if($('menu').open){drawThemes();const t=Themes.by(Themes.now);if(t.price&&free(t)){prefs.theme=t.id;keepPrefs();$('themenote').hidden=true;drawThemes()}}};
 function speak(l,keep){ui.lang=Lang[l]?l:'en';Screens.use(ui.lang);examples();if(keep){prefs.lang=ui.lang;keepPrefs()}if($('menu').open){drawThemes();$('themenote').hidden=true}if(loaded){render();if($('install').hidden||installed)Brain.start(ui.lang).then(()=>{if(document.querySelector('.think'))render()}).catch(e=>console.error(e))}}
@@ -512,32 +540,51 @@ const pack=()=>({app:'life-quests',version:1,saved:new Date().toISOString(),...O
 const fill=d=>{for(const c in S){S[c]=new Map(Object.entries(d[c]&&typeof d[c]==='object'?d[c]:{}).filter(([,v])=>v&&typeof v==='object'));save(c)}temp.clear();beat();syncAlarms();render()};
 function restore(text){let d;try{d=JSON.parse(text)}catch{}if(d?.app!=='life-quests'||!d.quests){toast(T('Not restored'),T("That file isn't a Life quests backup."));return}const old=pack();fill(d);toast(T('Restored'),plural(S.quests.size,'quest'),()=>fill(old))}
 window.lifeImport=restore;window.lifeSaved=ok=>toast(T(ok?'Saved':'Not saved'),T(ok?'Your backup file is ready.':'The backup file could not be written.'));
-window.lifeBack=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}if(ui.tab!=='chat'){go('chat');return true}return false};
-$('more').onclick=()=>{$('m-wipe').textContent=T('Delete everything');delete $('m-wipe').dataset.sure;$('m-lang').value=ui.lang;$('m-music').checked=prefs.music!==false;$('m-fx').checked=prefs.fx!==false;$('themenote').hidden=true;drawThemes();$('menu').showModal();$('menu').scrollTop=0};
+window.lifeBack=()=>{if(TK.is){cancelTalk(true);return true}const d=document.querySelector('dialog[open]');if(d){d.close();return true}if(ui.tab!=='chat'){go('chat');return true}return false};
+$('more').onclick=()=>{$('m-wipe').textContent=T('Delete everything');delete $('m-wipe').dataset.sure;$('m-lang').value=ui.lang;$('m-music').checked=!!prefs.song;$('m-fx').checked=prefs.fx!==false;$('themenote').hidden=true;drawThemes();$('menu').showModal();$('menu').scrollTop=0};
 $('menu').addEventListener('click',e=>{if(e.target===$('menu'))$('menu').close()});
-for(const k of['music','fx'])$('m-'+k).onchange=e=>{prefs[k]=e.target.checked;keepPrefs();Sound.set({[k]:prefs[k]});if(k==='fx'&&prefs.fx)Sound.play('tab')};
+for(const k of['music','fx'])$('m-'+k).onchange=e=>{const v=e.target.checked;prefs[k==='music'?'song':k]=v;keepPrefs();Sound.set({[k]:v});if(k==='fx'&&prefs.fx)Sound.play('tab')};
 $('m-quiet').hidden=!window.Native?.quiet;
 /* every button makes a sound; the ones that finish, send or fail something have their own */
 document.addEventListener('click',e=>{const b=e.target.closest?.('button,label.sw,.rad label,summary');if(!b||e.target.matches('.sw *,.rad span')||b.matches('.sw')||b.id==='send'||b.id==='mic'||['done','fail','sug','sugall','retry'].includes(b.dataset.act)||b.dataset.th)return;Sound.play(b.closest('nav')?'tab':'tap')},true);
 
-/* ---------- the speak button: the phone's own speech service writes, you still press send ---------- */
-const Ear=window.Native?.listen?null:window.SpeechRecognition||window.webkitSpeechRecognition;let ear=null;
-const hearing=on=>{$('mic').setAttribute('aria-pressed',on);$('mic').setAttribute('aria-label',T(on?'Stop listening':'Say it'));Sound.talking(on)};
-window.lifeHeard=(text,why)=>{hearing(false);text=String(text||'').trim();if(text){const d=$('draft'),was=d.value.trim();d.value=(was?was+' ':'')+(was?text:text[0].toUpperCase()+text.slice(1));d.dispatchEvent(new Event('input'));d.scrollTop=d.scrollHeight;return}
-  if(why==='none')toast(T('No speech service'),T('Use the microphone on your keyboard.'));else if(why==='denied')toast(T('No microphone'),T('Allow it for this page, or use your keyboard’s.'));else if(why==='quiet')toast(T('Nothing heard'),T('Tap the microphone and try again.'))};
-$('mic').onclick=()=>{
-  if(window.Native?.listen){hearing(true);Native.listen(LC(),T('What do you want to do?'));return}
-  if(ios&&installed||!Ear){$('draft').focus();toast(T('Talk with your keyboard'),T('Tap the microphone at the bottom of the keyboard.'));return}
-  if(ear){ear.stop();return}
-  let got='',err='';ear=new Ear;ear.lang=LC();ear.interimResults=false;ear.maxAlternatives=1;ear.onresult=e=>{got=[...e.results].map(r=>r[0].transcript).join(' ')};ear.onerror=e=>err={'not-allowed':'denied','audio-capture':'denied','service-not-allowed':'none','language-not-supported':'none',network:'none',aborted:'stop'}[e.error]??'quiet';
-  ear.onend=()=>{ear=null;lifeHeard(got,got?'':err||'quiet')};hearing(true);try{ear.start()}catch(e){ear=null;lifeHeard('','none')}};
-$('mic').hidden=!(window.Native?.listen||Ear||ios);$('wheremic').hidden=$('mic').hidden;
+/* ---------- hold to talk: let go to send, swipe left to cancel. The phone's own speech service listens; it stops at every silence, so it is started again as long as you hold ---------- */
+const WebEar=window.SpeechRecognition||window.webkitSpeechRecognition,HARD={'not-allowed':'denied','audio-capture':'denied','service-not-allowed':'none','language-not-supported':'none',network:'net'};let tell=()=>{};
+const ear=window.Native?.earStart?{start:()=>Native.earStart(LC()),stop:()=>Native.earStop(),cancel:()=>Native.earCancel()}:WebEar?{r:null,
+  start(){const r=this.r=new WebEar;let got='',bad='';r.lang=LC();r.interimResults=true;r.continuous=false;r.onresult=e=>{if(this.r!==r)return;got=[...e.results].map(x=>x[0].transcript).join(' ');tell('part',got)};r.onerror=e=>bad=HARD[e.error]||'';r.onend=()=>{if(this.r!==r)return;this.r=null;if(bad)tell('error',bad);else{if(got)tell('final',got);tell('end')}};r.start()},
+  stop(){this.r?this.r.stop():tell('end')},cancel(){const r=this.r;this.r=null;try{r?.abort()}catch{}}}:null;
+const canTalk=ear&&!(ios&&installed),glue=(a,b)=>(a+' '+b).replace(/\s+/g,' ').trim(),TK={is:'',said:'',live:'',x:0,at:0,born:0,quick:0,timer:0};
+const SAYS={none:['No speech service','Use the microphone on your keyboard.'],denied:['No microphone','Allow it for this app, or use your keyboard’s.'],net:['No connection for speech','Try again, or use your keyboard’s microphone.'],quiet:['Nothing heard','Hold the microphone while you talk.'],tap:['Hold to talk','Let go to send. Swipe left to cancel.'],ready:['Ready','Hold the microphone while you talk.'],off:['Cancelled','Nothing was sent.']},inform=k=>toast(T(SAYS[k][0]),T(SAYS[k][1]));
+function drawTalk(){const on=!!TK.is,f=$('form');f.classList.toggle('talking',on);f.classList.toggle('waiting',TK.is==='wait');$('talk').hidden=!on;$('talktext').textContent=glue(TK.said,TK.live)||T(TK.is==='wait'?'One moment…':'Listening…');$('talkhint').hidden=TK.is==='wait'}
+const slide=dx=>{const f=$('form').style;f.setProperty('--dx',dx+'px');f.setProperty('--hx',dx*.6+'px');f.setProperty('--ho',Math.max(0,1+dx/110))};
+function endTalk(){TK.is='';clearTimeout(TK.timer);slide(0);drawTalk();$('mic').setAttribute('aria-label',T('Hold to talk'));Sound.talking(false)}
+function beginTalk(x,lock){if(TK.is)return;Object.assign(TK,{is:lock?'lock':'hold',said:'',live:'',x,at:Date.now(),born:Date.now(),quick:0});Sound.talking(true);slide(0);$('toast').hidden=true;drawTalk();if(lock)$('mic').setAttribute('aria-label',T('Stop and send'));try{ear.start()}catch(e){console.warn(e);endTalk();inform('none')}}
+function cancelTalk(show){if(!TK.is)return;ear.cancel();endTalk();if(show)inform('off')}
+function sendTalk(){const t=glue(TK.said,TK.live);ear.cancel();endTalk();if(!t){inform('quiet');return}Sound.play('send');say(t[0].toUpperCase()+t.slice(1))}
+function letGo(){if(TK.is!=='hold'&&TK.is!=='lock')return;if(TK.is==='hold'&&Date.now()-TK.at<400&&!TK.said&&!TK.live){ear.cancel();endTalk();inform('tap');return}TK.is='wait';slide(0);drawTalk();ear.stop();TK.timer=setTimeout(sendTalk,3000)}
+/* what the listener reports: part (so far), final (a finished stretch), end, error, ask and perm (Android asks for the microphone) */
+tell=window.lifeEar=(kind,text='')=>{if(kind==='perm'){inform(text==='1'?'ready':'denied');return}if(!TK.is)return;
+  if(kind==='part'){TK.live=text;drawTalk()}else if(kind==='final'){TK.said=glue(TK.said,text);TK.live='';drawTalk()}
+  else if(kind==='ask')endTalk();
+  else if(kind==='error'){const had=glue(TK.said,TK.live);if(had&&TK.is==='wait'){sendTalk();return}ear.cancel();endTalk();if(text==='none'&&window.Native?.listen)Native.listen(LC(),T('What do you want to do?'));else inform(SAYS[text]?text:'none')}
+  else if(kind==='end'){TK.said=glue(TK.said,TK.live);TK.live='';if(TK.is==='wait'){sendTalk();return}
+    TK.quick=Date.now()-TK.born<500?TK.quick+1:0;if(TK.quick>4){ear.cancel();endTalk();inform('none');return}setTimeout(()=>{if(TK.is==='hold'||TK.is==='lock'){TK.born=Date.now();try{ear.start()}catch{}}},60)}};
+/* phones without a listening service get the speech window instead; its text waits in the box */
+window.lifeHeard=(text,why)=>{text=String(text||'').trim();if(text){$('draft').value=text[0].toUpperCase()+text.slice(1);$('draft').dispatchEvent(new Event('input'))}else if(why)inform(SAYS[why]?why:'quiet')};
+{const m=$('mic');m.hidden=!(canTalk||ios);$('form').classList.toggle('ear',!m.hidden);$('wheremic').hidden=!canTalk;m.oncontextmenu=e=>e.preventDefault();
+  const hint=()=>{$('draft').focus();toast(T('Talk with your keyboard'),T('Tap the microphone at the bottom of the keyboard.'))};
+  m.onpointerdown=e=>{if(!canTalk||e.button>0)return;e.preventDefault();try{m.setPointerCapture(e.pointerId)}catch{}beginTalk(e.clientX)};
+  m.onpointermove=e=>{if(TK.is!=='hold')return;const dx=Math.min(0,e.clientX-TK.x);slide(dx);if(dx<-Math.min(120,innerWidth*.3))cancelTalk(true)};
+  m.onpointerup=()=>{if(TK.is==='hold')letGo()};m.onpointercancel=()=>{if(TK.is==='hold')cancelTalk()};
+  /* a keyboard or screen reader presses once to start and once to send */
+  m.onclick=e=>{if(!canTalk){hint();return}if(e.detail===0){if(TK.is==='lock')letGo();else beginTalk(0,true)}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelTalk()});window.lifeHush=()=>cancelTalk();document.addEventListener('keydown',e=>{if(e.key==='Escape'&&TK.is)cancelTalk(true)})}
 $('m-out').onclick=()=>{$('menu').close();Store.exportFile('life-quests-'+today()+'.json',JSON.stringify(pack()))};
 if(window.Native?.copyReport){$('m-report').hidden=false;$('m-report').onclick=()=>{Native.copyReport();$('menu').close();toast(T('Copied'),T('No quests are in it.'))}}
 $('m-in').onclick=()=>{$('menu').close();if(!Store.importFile())$('file').click()};
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)restore(await f.text())};
 $('m-wipe').onclick=e=>{if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent=T('Tap again to delete it all');return}const old=pack();$('menu').close();fill({});toast(T('Deleted'),T('All quests, skills and chat'),()=>fill(old))};
-(async()=>{const pref=(await Store.load('prefs')).data;Sound.set({music:pref?.music!==false,fx:pref?.fx!==false});prefs={music:pref?.music!==false,fx:pref?.fx!==false,lang:pref?.lang,theme:Themes.LIST.some(t=>t.id===pref?.theme)?pref.theme:'board'};best=+pref?.best||1;for(const i of pref?.owned||[])owned.add(i);Themes.apply(prefs.theme);const tongue=(navigator.languages||[navigator.language]).map(x=>String(x).slice(0,2)).find(x=>Lang[x]);speak(pref?.lang||tongue||'en');let bad=false;for(const c in S){const r=await Store.load(c);if(r.bad)bad=true;S[c]=new Map(Object.entries(r.data||{}))}loaded=true;best=Math.max(best,levelOf(total(),PLAYER));ready();go('chat');syncAlarms();try{window.Native?.ready?.()}catch{}if(bad)note(T("Some saved data couldn't be read. If you have a backup file, restore it from the menu at the top."));
+(async()=>{const pref=(await Store.load('prefs')).data;Sound.set({music:pref?.song===true,fx:pref?.fx!==false});prefs={song:pref?.song===true,fx:pref?.fx!==false,lang:pref?.lang,theme:Themes.LIST.some(t=>t.id===pref?.theme)?pref.theme:'board'};best=+pref?.best||1;for(const i of pref?.owned||[])owned.add(i);Themes.apply(prefs.theme);const tongue=(navigator.languages||[navigator.language]).map(x=>String(x).slice(0,2)).find(x=>Lang[x]);speak(pref?.lang||tongue||'en');let bad=false;for(const c in S){const r=await Store.load(c);if(r.bad)bad=true;S[c]=new Map(Object.entries(r.data||{}))}loaded=true;best=Math.max(best,levelOf(total(),PLAYER));ready();go('chat');syncAlarms();try{window.Native?.ready?.()}catch{}if(bad)note(T("Some saved data couldn't be read. If you have a backup file, restore it from the menu at the top."));
   /* the offline copy downloads first, so the model is fetched once and not twice */
   if('serviceWorker'in navigator&&!window.Native&&isSecureContext)Brain.gate=(async()=>{const reg=await navigator.serviceWorker.register('sw.js');if(navigator.serviceWorker.controller)return;const w=reg.installing;await Promise.race([new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true})),new Promise(r=>w?.addEventListener('statechange',()=>w.state==='redundant'&&r()))])})().catch(e=>console.warn(e));
   if($('install').hidden)setTimeout(()=>Brain.start(ui.lang).then(()=>{if(document.querySelector('.think'))render()}).catch(e=>console.error(e)),400)})();

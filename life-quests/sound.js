@@ -1,6 +1,6 @@
 /* Music and sounds, one set per theme, made by tools/make_sound.py. Nothing plays before the first tap (browsers ask for that), nor while the app is out of sight. */
 window.Sound = (() => {
-  const { loops, fx } = SOUNDS, want = { music: true, fx: true }, sets = {}, tunes = {}, VOL = { music: .5, fx: .8 };
+  const { loops, fx } = SOUNDS, want = { music: false, fx: true }, sets = {}, tunes = {}, VOL = { music: .5, fx: .8 };
   let ctx, bus, theme = 'board', song = null, away = false, talking = false, phone = 0, last = {}, turn = 0, touched = false;
   /* decoded at a lower rate than the phone plays, so a tune takes a quarter of the memory */
   const decode = async (file, rate) => {

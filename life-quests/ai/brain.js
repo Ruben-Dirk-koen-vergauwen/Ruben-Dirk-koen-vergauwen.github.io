@@ -34,11 +34,11 @@
 
   /* ---------- which language is this message in ---------- */
   const TELL = {
-    en: 'i my the to and with want need have go going for at tomorrow today yesterday get buy make do did done finished it is this of on an a me in by run read call clean what should'.split(' '),
-    nl: 'ik mijn mn het de een en met wil moet heb ga gaan naar voor om morgen vandaag gisteren kopen maken doen gedaan klaar dit van op te niet zijn ben me in tegen lopen lezen bellen poetsen wat bij aan nog ook graag worden leren hoofdstuk over maandag dinsdag woensdag donderdag vrijdag zaterdag zondag'.split(' '),
-    fr: "je j' mon ma mes le la les l' un une des et avec veux dois ai vais aller pour demain aujourd'hui hier acheter faire fait fini ce cette du de d' à au aux en ne pas suis me lire appeler nettoyer que quoi courir dans chapitre lundi mardi mercredi jeudi vendredi samedi dimanche".split(' ')
+    en: 'i my the to and with want need have go going for at tomorrow today yesterday get buy make do did done finished it is this of on an a me in by run read call clean what should change move delete remove previous last can you make set tomorrow rename'.split(' '),
+    nl: 'ik mijn mn het de een en met wil moet heb ga gaan naar voor om morgen vandaag gisteren kopen maken doen gedaan klaar dit van op te niet zijn ben me in tegen lopen lezen bellen poetsen wat bij aan nog ook graag worden leren hoofdstuk over je kan kun jij hem die deze vorige laatste taak verwijder verwijderen verander veranderen zet verplaats maak haal maandag dinsdag woensdag donderdag vrijdag zaterdag zondag'.split(' '),
+    fr: "je j' mon ma mes le la les l' un une des et avec veux dois ai vais aller pour demain aujourd'hui hier acheter faire fait fini ce cette du de d' à au aux en ne pas suis me lire appeler nettoyer que quoi courir dans change mets rends supprime déplace enlève tâche quête précédente dernière chapitre lundi mardi mercredi jeudi vendredi samedi dimanche".split(' ')
   };
-  const shared = new Set(['de', 'in', 'a', 'me', 'en', 'an', 'on', 'over', 'do', 'was', 'fait']);
+  const shared = new Set(['je', 'change', 'last', 'de', 'in', 'a', 'me', 'en', 'an', 'on', 'over', 'do', 'was', 'fait']);
   function detect(text, home) {
     const w = text.toLowerCase().replace(/[’]/g, "'").match(/\p{L}'(?=\p{L})|aujourd'hui|\p{L}+/gu) || [], s = { en: 0, nl: 0, fr: 0 };
     for (const x of w) for (const l in s) if (TELL[l].includes(x)) s[l] += shared.has(x) ? .4 : 1;
@@ -126,6 +126,62 @@
     return res.slice(0, 15);
   }
 
+  /* ---------- changing quests you already have (words: edit.js) ---------- */
+  const E = g.Edit, finish = r => ({ suggest: [], ...r.o, reply: r.said.join(' '), actions: r.actions, show: r.show });
+  /* one change, carried out on these quests: new values per quest, and what to say about it */
+  async function carry(e, qs, c, l) {
+    const S = E.SAY[l], Y = P.say, T = c.today, res = { said: [], actions: [], show: qs.map(q => q.id), o: {}, done: true }, label = k => P.label(k, T);
+    if (e.op === 'remove') { for (const q of qs) res.actions.push({ do: 'remove', id: q.id }); res.said.push(qs.length > 1 ? S.removedN(qs.length) : Y.removed); res.show = []; return res; }
+    if (e.op === 'finish') { for (const q of qs) res.actions.push({ do: 'finish', id: q.id, on: T }); res.said.push(Y.marked); return res; }
+    if (e.op === 'fail') { for (const q of qs) res.actions.push({ do: 'fail', id: q.id }); res.said.push(Y.failed(qs[0].title)); return res; }
+    if (e.op === 'reopen') { for (const q of qs) res.actions.push({ do: 'reopen', id: q.id }); res.said.push(S.reopened); return res; }
+    if (e.op === 'ask') { res.said.push(S.what); return res; }
+    const h = e.ch, news = new Set; let goal;
+    if (h.goal) { const near = (await closest(h.goal, c.open.filter(q => q.tier === 'long' && !qs.includes(q))))[0]; if (!near || near.s < .4) { res.said.push(S.noGoalFound); return res; } goal = near.q; }
+    for (const q of qs) {
+      const p = {}, tier = h.tier || q.tier; if (h.tier && h.tier !== q.tier) { p.tier = h.tier; } if (h.tier) news.add(S.tier(h.tier));
+      if ('due' in h) { p.due = h.due; news.add(h.due ? S.due(label(h.due)) : S.noDue); }
+      if (h.shift) { const [u, n] = h.shift, d = D.D(q.due && q.due > T ? q.due : T); u === 'm' ? d.setMonth(d.getMonth() + n) : d.setDate(d.getDate() + n * (u === 'w' ? 7 : 1)); p.due = D.K(d) < T ? T : D.K(d); news.add(S.due(label(p.due))); }
+      let ef = h.effort || (h.effortBy ? Math.min(5, Math.max(1, q.effort + h.effortBy)) : 0); if (h.xp && c.xp) { const row = c.xp[tier]; ef = row.reduce((b, v, i) => Math.abs(v - h.xp) < Math.abs(row[b] - h.xp) ? i : b, 0) + 1; } if (ef) { p.effort = ef; news.add(S.effort(ef)); }
+      if (h.area) { p.area = h.area; news.add(S.area(P.areas[h.area])); }
+      if (h.title) { p.title = P.title(h.title).slice(0, 140) || q.title; const m = span(p.title); if (m && !(U.isFast(p.title) && m > U.MAXFAST) && tier !== 'long') p.timer = { min: m, split: U.keeps(p.title) }; news.add(S.title(p.title)); }
+      if (h.timer === null) { p.timer = null; news.add(S.noTimer); }
+      if (h.min) { if (U.isFast(q.title) && h.min > U.MAXFAST) { res.said.push(S.fast); return res; } if (tier === 'long') p.tier = 'mid'; p.timer = { min: h.min, split: h.split ?? q.timer?.split ?? U.keeps(q.title) }; const t = U.swap(q.title, E.dur(h.min, l)); if (t !== q.title) p.title = t; news.add(S.timer(E.dur(h.min, l))); }
+      else if ('split' in h && q.timer) { p.timer = { ...q.timer, split: h.split }; news.add(h.split ? S.split : S.whole); }
+      if ('goal' in h && q.tier !== 'long') { p.goal = goal ? goal.id : null; news.add(goal ? S.goal(goal.title) : S.noGoal); }
+      if (h.skill) { const k = c.skills.find(x => same(x, h.skill)) || cap(h.skill); if (!c.skills.some(x => same(x, k))) res.actions.push({ do: 'skill', name: k, area: q.area }); p.skills = [...new Set([...(q.skills || []), k])]; news.add(S.skill(k)); }
+      if ('unskill' in h) { p.skills = h.unskill ? (q.skills || []).filter(x => !same(x, h.unskill)) : []; news.add(S.unskill); }
+      if (Object.keys(p).length) res.actions.push({ do: 'change', id: q.id, ...p, told: true });
+    }
+    if (h.month != null && !('due' in h)) { res.said.push(Y.day(P.month(h.month))); res.o.ask = { id: qs[0].id, month: h.month }; if (news.size) res.said.unshift(S.changed([...news].join(', '))); return res; }
+    const keys = Object.keys(h); res.said.push(!news.size ? S.what : keys.length === 1 && h.due ? Y.moved(label(h.due)) : S.changed([...news].join(', '))); return res;
+  }
+  /* every word of the name is in the title: "the exam" and "Pass my biology exam" */
+  const toks = s => s.toLowerCase().normalize('NFD').replace(/\p{Mn}/gu, '').match(/[\p{L}\p{N}]{3,}/gu) || [], within = (a, b) => { const A = toks(a), B = toks(b); return A.length > 0 && A.every(w => B.some(v => v === w || w.length > 3 && v.length > 3 && (v.startsWith(w) || w.startsWith(v)))); };
+  /* every change in the message; the words that are not a change go on to become quests */
+  async function edits(text, c, l) {
+    const res = { said: [], actions: [], show: [], o: {}, done: false }, rest = [], live = c.open.map(q => ({ ...q })); let last = [...new Set(c.last)].map(i => live.find(q => q.id === i)).filter(Boolean), hits = 0; const said = c.last.length > 0;
+    for (const part of E.clauses(text, l)) {
+      let e = E.parse(part, l, P, c.today), qs = null;
+      if (!e?.ch?.title && e?.op !== 'remove') { const m = part.match(D.R('^(.+?)[,.]?\\s+(?:' + E.and(l) + ')\\s+(.+)$')); if (m && P.isVerb(m[2]) && !E.parse(m[2], l, P, c.today)) { const e1 = E.parse(m[1], l, P, c.today); if (e1 && e1.op !== 'ask') { e = e1; rest.push(m[2]); } } }
+      if (!e || e.to.ref === 'name' || l === 'nl') { const m = part.match(D.R('^(.+?)[,.]?\\s+(?:' + E.and(l) + ')\\s+(.+)$')), e2 = m && P.isVerb(m[1]) && !E.parse(m[1], l, P, c.today) && E.parse(m[2], l, P, c.today); if (e2 && e2.to.firm && e2.op !== 'ask') { rest.push(m[1]); e = e2; } }
+      if (!e) { rest.push(part); continue; }
+      const pool = e.op === 'reopen' ? c.closed || [] : live, newest = pool.slice().sort((a, b) => (e.op === 'reopen' ? b.closed - a.closed : b.created - a.created))[0], prev = e.op === 'reopen' ? (c.last.map(i => pool.find(q => q.id === i)).filter(Boolean)) : last, r = e.to.ref;
+      if (r === 'every') { if (e.op === 'remove') return { ...res, said: [E.SAY[l].every], done: true }; rest.push(part); continue; }
+      if (r === 'here') { if (!prev.length || !said) { rest.push(part); continue; } qs = [prev[prev.length - 1]]; }
+      else if (r === 'all') qs = prev.length ? prev : newest ? [newest] : [];
+      else if (r === 'nth') qs = prev[e.to.n] ? [prev[e.to.n]] : [];
+      else if (r === 'name') {
+        const near = (await closest(e.to.name, pool)).map(x => ({ ...x, s: x.s + (within(e.to.name, x.q.title) ? .25 : 0) })).sort((a, b) => b.s - a.s), min = e.strict ? .7 : e.op === 'remove' || e.loose && !e.ch?.due ? .62 : .57, ok = near.filter(x => x.s > min);
+        if (ok.length > 1 && ok[0].s - ok[1].s < .05 && !same(ok[0].q.title, e.to.name)) { const show = ok.slice(0, 4).map(x => x.q.id); return { ...res, said: [...res.said, P.say.which], show, o: { ask: { edit: { op: e.op, ch: e.ch }, ids: show } }, done: true }; }
+        qs = ok.length ? [ok[0].q] : null; if (!qs) { if (e.to.firm || e.sure) return { ...res, said: [...res.said, E.SAY[l].noFind], done: true }; rest.push(part); continue; }
+      } else { const m = r === 'it' || r === 'last' || r === 'none' ? prev[prev.length - 1] || newest : null; if (!m && !e.to.firm) { rest.push(part); continue; } qs = m ? [m] : []; }
+      if (!qs.length) return { ...res, said: [...res.said, live.length ? E.SAY[l].noFind : E.SAY[l].none], done: true };
+      const got = await carry(e, qs, c, l); hits++; res.said.push(...got.said); res.actions.push(...got.actions); res.show.push(...got.show); Object.assign(res.o, got.o); last = e.op === 'remove' ? [] : qs; for (const a of got.actions) if (a.do === 'change') Object.assign(live.find(q => q.id === a.id) || {}, a); else if (a.do === 'remove') live.splice(live.findIndex(q => q.id === a.id), 1);
+    }
+    if (!hits) return null; res.said = [...new Set(res.said)]; res.show = [...new Set(res.show)]; res.rest = rest.join('\n'); res.done = !rest.length; return res;
+  }
+
   /* ---------- one message in, actions out ---------- */
   const pick = l => l[Math.floor(Math.random() * l.length)], out = (reply, o) => ({ reply, actions: [], suggest: [], show: [], ...o });
   async function think(text, c) {
@@ -135,11 +191,15 @@
     if (hits(UNSAFE, text) && !FAITH.test(text)) return out(Y.unsafe, { calm: true });
     await start(P.locale.slice(0, 2)); M = P.model; text = P.begin(text).trim(); const T = now = c.today, open = c.open, longs = open.filter(q => q.tier === 'long'), low = text.toLowerCase(), byId = id => open.find(q => q.id === id);
 
+    /* "which one do you mean?" after a change */
+    const code = P.locale.slice(0, 2); let early = null;
+    if (c.ask?.edit) { const ids = c.ask.ids.map(i => open.find(q => q.id === i) || (c.closed || []).find(q => q.id === i)).filter(Boolean), t = E.pick(text, code); let q = t.ref === 'nth' ? ids[t.n] : null; if (!q && t.ref === 'name') { const l = await closest(t.name, ids); if (l[0]?.s > .5) q = l[0].q; } if (!q && t.ref === 'all') return finish(await carry(c.ask.edit, ids, c, code)); if (q) return finish(await carry(c.ask.edit, [q], c, code)); }
     /* answering "When is it?" */
     if (c.ask) { const w = P.when(text, T), rest = w.rest.toLowerCase().replace(/[.,!?]/g, '').trim(), q = byId(c.ask.id), bare = P.bareDay(text);
       if (q && c.ask.month != null && bare) { const y = +T.slice(0, 4); let k = D.real(y, c.ask.month, +bare); if (k && k < T) k = D.real(y + 1, c.ask.month, +bare); if (k) return out(Y.set(label(k, T)), { actions: [{ do: 'change', id: q.id, due: k }] }); }
       if (q && P.onlyDate(rest) && (w.date || w.month != null)) { if (w.date) return out(Y.set(label(w.date, T)), { actions: [{ do: 'change', id: q.id, due: w.date }] }); return out(Y.day(P.month(w.month)), { ask: { id: q.id, month: w.month } }); }
       if (q && P.noDate(low)) return out(Y.noDate); }
+    early = await edits(text, c, code); if (early?.done) return finish(early); if (early) text = early.rest;
     if (P.thanks.test(low)) return out(Y.thanks); if (P.hi.test(low)) return out(Y.hi); if (P.ok.test(low)) return out(Y.ok);
     /* "start studying", "pause the timer" */
     let auto = false; const cmd = text.match(CMD); if (cmd) { const go = !!cmd[1], obj = (cmd[1] ? cmd[2] : cmd[4] ?? '').replace(TIMER, '').replace(/[.!]+$/, '').trim(), named = TIMER.test(cmd[1] ? cmd[2] : cmd[4] ?? ''), timed = open.filter(q => q.timer), on = timed.filter(q => q.run?.at);
@@ -154,7 +214,7 @@
     if (P.listQ.test(low)) { const l = open.filter(q => P.listLong.test(low) ? q.tier === 'long' : !P.listToday.test(low) || q.due && q.due <= T).slice(0, 8); return out(l.length ? (l.length === 1 ? Y.open1 : Y.open) : Y.open0, { show: l.map(q => q.id) }); }
     if (P.howQ.test(low)) { const l = AREA.filter(a => c.lifepath[a].xp14).sort((a, b) => c.lifepath[b].xp14 - c.lifepath[a].xp14); return out(l.length ? Y.how(P.areas[l[0]], c.lifepath[l[0]].xp14) : Y.how0); }
 
-    const actions = [], show = [], suggest = [], said = [], made = []; let ask = null, about = null, n = 0;
+    const actions = early?.actions || [], show = early?.show || [], suggest = [], said = early?.said || [], made = []; let ask = null, about = null, n = 0;
     const parts = await pieces(text), solo = parts.length === 1, last = c.last.map(byId).filter(Boolean);
     for (const part of parts) {
       const w = P.when(part, T), s = P.task(w.rest), raw = P.raw(w.rest); let m;
