@@ -4,6 +4,11 @@ window.Themes = (() => {
   const LIST = [
     { id: 'board', name: 'Board game', swatch: ['#ffb8cb', '#ffffff', '#1f45e0', '#3a0826'], shape: [10, 10, 10, 10] },
     { id: 'ink', name: 'Ink', shape: [3, 3, 3, 3], c: { field: ['#e4e4e1', '#2c2c2c'], bg: ['#ffffff', '#121212'], soft: ['#f3f3f1', '#1f1f1f'], line: ['#d2d2ce', '#3d3d3d'], ink: ['#111111', '#f4f4f2'], dim: ['#595955', '#b1b1ad'], accent: ['#111111', '#f4f4f2'], on: ['#ffffff', '#111111'], deep: ['#111111', '#333333'], pop: ['#ffffff', '#f4f4f2'], popink: ['#111111', '#111111'], pawn: ['#111111', '#f4f4f2'], pawn2: ['#444444', '#c4c4c0'] } },
+    /* the worlds: "scene" is a drawing in scenes.js, "sky" and "ground" are the header around it */
+    { id: 'snow', name: 'Snow town', scene: true, font: '"Lilita One"', size: 1.02, shape: [10, 10, 0, 0], c: { sky: ['#8ec3e6', '#0d1838'], ground: ['#dcecf6', '#bccfe8'], gink: ['#10293f', '#0d1838'], field: ['#c4e1f3', '#263c70'], bg: ['#ffffff', '#0c142b'], soft: ['#eaf4fb', '#18254a'], line: ['#c3dceb', '#314673'], ink: ['#10293f', '#eaf2ff'], dim: ['#46637b', '#a9bce0'], accent: ['#b3262f', '#ffb84d'], on: ['#ffffff', '#2b1800'], deep: ['#1c4058', '#223668'], pop: ['#ffd56e', '#ffd56e'], popink: ['#2b1f00', '#2b1f00'], pawn: ['#b3262f', '#ffb84d'], pawn2: ['#7c161d', '#d98f24'] } },
+    { id: 'sakura', name: 'Cherry blossom', level: 4, scene: true, font: '"Kaisei Decol"', size: .98, shape: [18, 18, 18, 18], c: { sky: ['#f3a99c', '#26295a'], ground: ['#2f6a9c', '#26397e'], gink: ['#ffffff', '#ffffff'], field: ['#f9cfc4', '#343a78'], bg: ['#fffaf4', '#12153a'], soft: ['#fbece4', '#1e2352'], line: ['#eccfc4', '#3b4186'], ink: ['#2c1a2a', '#f6eef6'], dim: ['#6d4f5b', '#b9b5dc'], accent: ['#b32a22', '#ff9fb4'], on: ['#ffffff', '#3a0716'], deep: ['#24476e', '#2c3a80'], pop: ['#f9d3bd', '#f7ecd0'], popink: ['#3b1a14', '#2c1f0a'], pawn: ['#c8372d', '#ff9fb4'], pawn2: ['#9d241c', '#d9708a'] } },
+    { id: 'keep', name: 'Dragon keep', price: 0.99, dark: true, scene: true, font: 'Texturina', size: .98, shape: [4, 4, 25, 25], c: { sky: '#1c1030', ground: '#43204a', gink: '#fdeedd', field: '#4a2147', bg: '#150c1c', soft: '#271631', line: '#4a2d52', ink: '#f9ecdf', dim: '#c8aebf', accent: '#ffbf47', on: '#2b1600', deep: '#5e1a2b', pop: '#ffbf47', popink: '#2b1600', pawn: '#ffbf47', pawn2: '#d6912a' } },
+    { id: 'isles', name: 'Treasure isles', price: 0.99, scene: true, font: '"Berkshire Swash"', size: 1.02, shape: [23, 25, 22, 25], c: { sky: ['#eed9a8', '#3a2a1a'], ground: ['#eed9a8', '#3a2a1a'], gink: ['#3b2410', '#f6e6c4'], field: ['#ead09a', '#553d22'], bg: ['#fdf7e8', '#1d140b'], soft: ['#f5e9cc', '#31230f'], line: ['#dcc48f', '#5f4727'], ink: ['#3b2410', '#f6e6c4'], dim: ['#6c4f2c', '#cbb082'], accent: ['#1f6f66', '#74d3c4'], on: ['#ffffff', '#04231f'], deep: ['#5b2f14', '#6b3617'], pop: ['#f0c04a', '#f0c04a'], popink: ['#2b1b00', '#2b1b00'], pawn: ['#c23b2a', '#f0c04a'], pawn2: ['#8d2417', '#c9962a'] } },
     { id: 'forest', name: 'Forest', level: 3, shape: [22, 6, 22, 6], c: { field: ['#b7da9c', '#1f4a1b'], bg: ['#fbfdf7', '#0f2210'], soft: ['#ecf5e2', '#18351b'], line: ['#cadfb8', '#2f562b'], ink: ['#16300f', '#e6f5da'], dim: ['#466239', '#a9c89c'], accent: ['#b0400f', '#ffa06b'], on: ['#ffffff', '#2a0f00'], deep: ['#1d4417', '#26591f'], pop: ['#ffd166', '#ffd166'], popink: ['#2b2200', '#2b2200'], pawn: ['#c2410c', '#ff9d66'], pawn2: ['#8f2f08', '#d9753d'] } },
     { id: 'reef', name: 'Reef', level: 5, shape: [20, 20, 20, 20], c: { field: ['#8edfdb', '#0b5560'], bg: ['#fafffe', '#052a31'], soft: ['#e3f7f6', '#0b3d47'], line: ['#b8e2df', '#17596a'], ink: ['#05343a', '#dcfbfa'], dim: ['#386469', '#97cacc'], accent: ['#c92a55', '#ff93a9'], on: ['#ffffff', '#3a0010'], deep: ['#06464e', '#0e6070'], pop: ['#ffcf5c', '#ffcf5c'], popink: ['#2c2000', '#2c2000'], pawn: ['#d6335c', '#ff8fa6'], pawn2: ['#a01f42', '#d9607c'] } },
     { id: 'lantern', name: 'Lantern night', level: 8, dark: true, shape: [14, 14, 24, 24], c: { field: '#2b3284', bg: '#12163a', soft: '#1e2456', line: '#3b4490', ink: '#eff0ff', dim: '#b6bbe8', accent: '#ffb765', on: '#2b1700', deep: '#353e9c', pop: '#ffb765', popink: '#2b1700', pawn: '#ffb765', pawn2: '#dd8a35' } },
@@ -13,17 +18,18 @@ window.Themes = (() => {
   ];
   const root = document.documentElement, mq = matchMedia('(prefers-color-scheme:dark)'), by = id => LIST.find(t => t.id === id) || LIST[0];
   const night = () => root.dataset.theme ? root.dataset.theme === 'dark' : mq.matches, col = (t, k, d = night()) => { const v = t.c?.[k]; return Array.isArray(v) ? v[d ? 1 : 0] : v; };
-  const KEYS = ['field', 'bg', 'soft', 'line', 'ink', 'dim', 'accent', 'on', 'deep', 'pop', 'popink', 'pawn', 'pawn2'], EXTRA = ['faint', 'late', 'num', 'tint', 'deepink', 'deepdim', 'shade', 'head', 'hs', 'nav', 'r-day', 'r-tok', 'r-lvl', 'r-bit'];
+  const KEYS = ['field', 'bg', 'soft', 'line', 'ink', 'dim', 'accent', 'on', 'deep', 'pop', 'popink', 'pawn', 'pawn2'], EXTRA = ['sky', 'ground', 'gink', 'm', 'mb', 'faint', 'late', 'num', 'tint', 'deepink', 'deepdim', 'shade', 'head', 'hs', 'nav', 'r-day', 'r-tok', 'r-lvl', 'r-bit'];
   let now = 'board', after = null;
   const radius = (s, f = 1) => s.map(x => x * 2 * f + '%').join(' ');
   function vars(t) {
     if (!t.c) return {}; const v = {}, d = t.dark || night(); for (const k of KEYS) v[k] = col(t, k);
+    if (t.scene) Object.assign(v, { sky: col(t, 'sky'), ground: col(t, 'ground'), gink: col(t, 'gink'), m: Scenes.mask(t.id), mb: Scenes.bitmask(t.id) });
     return { ...v, faint: d ? '#00000055' : '#ffffffaa', late: d ? '#ffa3b1' : '#a8122a', num: v.dim, tint: d ? '#00000018' : '#ffffff26', deepink: '#fffaf2', deepdim: '#e2dccf', shade: d ? '#000000' : v.ink, head: (t.font || 'Gabarito') + ',Gabarito,system-ui,sans-serif', hs: t.size || 1, nav: t.nav || 1, 'r-day': radius(t.shape), 'r-tok': radius(t.shape.map(x => Math.max(x, t.id === 'arcade' ? 0 : 10)), t.id === 'ink' ? .6 : 1), 'r-lvl': radius(t.shape), 'r-bit': radius(t.shape) };
   }
   function apply(id) {
     const t = by(id); now = t.id; for (const k of [...KEYS, ...EXTRA]) root.style.removeProperty('--' + k); root.style.colorScheme = t.dark ? 'dark' : '';
-    const v = vars(t); for (const k in v) root.style.setProperty('--' + k, v[k]); root.dataset.look = t.id;
-    const s = getComputedStyle(root), field = s.getPropertyValue('--field').trim(), bg = s.getPropertyValue('--bg').trim(), pick = x => { const m = x.match(/^light-dark\((.+?),\s*(.+)\)$/); return m ? m[night() ? 2 : 1] : x; }, f = pick(field), b = pick(bg);
+    const v = vars(t); for (const k in v) root.style.setProperty('--' + k, v[k]); root.dataset.look = t.id; root.toggleAttribute('data-scene', !!t.scene);
+    const s = getComputedStyle(root), field = (t.scene ? v.sky : s.getPropertyValue('--field')).trim(), bg = s.getPropertyValue('--bg').trim(), pick = x => { const m = x.match(/^light-dark\((.+?),\s*(.+)\)$/); return m ? m[night() ? 2 : 1] : x; }, f = pick(field), b = pick(bg);
     for (const m of document.querySelectorAll('meta[name=theme-color]')) { m.removeAttribute('media'); m.content = f; }
     try { window.Native?.paint?.(long(f), long(b), !(t.dark || night())); } catch (e) { console.warn(e); } after?.(t);
   }
@@ -31,5 +37,5 @@ window.Themes = (() => {
   mq.addEventListener?.('change', () => apply(now)); new MutationObserver(() => apply(now)).observe(root, { attributeFilter: ['data-theme'] });
   /* a rounded square with four different corners, for the drawn board */
   const tile = ([a, b, c, d], s = 50, y = 0) => { const h = s / 2; return `M${-h + a} ${-h + y}H${h - b}Q${h} ${-h + y} ${h} ${-h + b + y}V${h - c + y}Q${h} ${h + y} ${h - c} ${h + y}H${-h + d}Q${-h} ${h + y} ${-h} ${h - d + y}V${-h + a + y}Q${-h} ${-h + y} ${-h + a} ${-h + y}Z`; };
-  return { LIST, by, apply, tile, vars, get now() { return now; }, onchange(f) { after = f; } };
+  return { LIST, by, night: t => !!t.dark || night(), apply, tile, vars, get now() { return now; }, onchange(f) { after = f; } };
 })();
