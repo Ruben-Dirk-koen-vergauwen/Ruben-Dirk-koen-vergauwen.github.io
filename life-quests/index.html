@@ -61,6 +61,8 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3.500M8 7l4-3.800L16 7M8 10.500H5.500v10h13v-10H16"/></symbol>
 <symbol id="plus" viewBox="0 0 24 24"><path d="M4.500 4.500h15v15h-15zM12 8.500v7M8.500 12h7"/></symbol>
 <symbol id="more-i" viewBox="0 0 24 24"><path d="M12 5.500v.01M12 12v.01M12 18.500v.01" stroke-width="3.600"/></symbol>
+<symbol id="mic-i" viewBox="0 0 24 24"><path d="M12 3.500a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3zM5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></symbol>
+<symbol id="shut" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
 </svg>
 
@@ -100,6 +102,7 @@ main{flex:1;overflow:hidden;display:flex;flex-direction:column}
 #form{display:flex;gap:8px;align-items:flex-end;background:var(--soft);border:2px solid var(--line);border-radius:26px;padding:4px}#form:focus-within{border-color:var(--accent)}
 #draft{flex:1;border:0;background:none;outline:0;resize:none;font:inherit;color:inherit;padding:10px 0 10px 14px;max-height:140px;min-height:44px;field-sizing:content}#draft::placeholder{color:var(--dim);opacity:1}
 #send{flex:none;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--on);display:grid;place-items:center}#send svg{width:22px;height:22px}
+#mic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--accent)}#mic svg{width:24px;height:24px}#mic[aria-pressed=true]{background:var(--late);color:var(--bg);animation:listen 1.2s ease-in-out infinite}@keyframes listen{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--late) 30%,transparent)}}
 #note{background:var(--soft);font-size:14px;padding-block:9px}
 </style>
 <main>
@@ -173,12 +176,14 @@ main{flex:1;overflow:hidden;display:flex;flex-direction:column}
   <div id="skills"></div><form id="addskill"><input id="skillname" maxlength="40" placeholder="Or add one by name" aria-label="Skill name"><button class="btn go">Add skill</button></form></div></section>
 
 <div id="dock"><div class="wrap"><div id="today"></div>
-  <form id="form"><textarea id="draft" rows="1" placeholder="I want to…" aria-label="What do you want to do?" maxlength="1500" enterkeyhint="send"></textarea><button id="send" aria-label="Send"><svg class="i"><use href="#up"/></svg></button></form></div></div>
+  <form id="form"><textarea id="draft" rows="1" placeholder="I want to…" aria-label="What do you want to do?" maxlength="1500" enterkeyhint="send"></textarea><button type="button" id="mic" aria-label="Say it" hidden><svg class="i"><use href="#mic-i"/></svg></button><button id="send" aria-label="Send"><svg class="i"><use href="#up"/></svg></button></form></div></div>
 </main>
 
 <style>
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(520px,100%);max-width:100%;max-height:92%;border-radius:22px 22px 0 0;margin:auto auto 0;overflow-y:auto}@media(min-width:600px){dialog{margin:auto;border-radius:22px}}dialog::backdrop{background:#2009}
 dialog form{padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px));display:grid;gap:15px}dialog label,fieldset{display:grid;gap:5px;font-weight:600;font-size:14px;border:0;margin:0;padding:0}legend{padding:0 0 5px}dialog input,dialog select{min-height:46px;border-radius:11px;border:2px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;font-weight:400;width:100%}
+#menu form{padding-top:0}#m-quiet{font-weight:400}.bar-top{position:sticky;top:0;z-index:2;background:var(--bg);margin-inline:-18px;padding:10px 8px 8px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}#m-shut{flex:none;width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:var(--soft)}#m-shut svg{width:24px;height:24px}
+dialog .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-size:16px;cursor:pointer}dialog .sw input{-webkit-appearance:none;appearance:none;flex:none;width:52px;height:32px;min-height:0;border-radius:16px;border:2px solid var(--dim);background:var(--soft);padding:0;position:relative;cursor:pointer;transition:background .15s}.sw input::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:transform .15s}dialog .sw input:checked{background:var(--accent);border-color:var(--accent)}.sw input:checked::after{transform:translateX(20px);background:var(--on)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.row{display:flex;flex-wrap:wrap;gap:8px}
 .rad label{text-align:center;padding:4px 8px;line-height:1.2}.rad{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.rad label{position:relative;display:grid;place-items:center;min-height:46px;border-radius:11px;background:var(--soft);font-size:15px;cursor:pointer}.rad input{position:absolute;inset:0;opacity:0;min-height:0;height:100%;cursor:pointer}.rad label:has(:checked){background:var(--ink);color:var(--bg)}.rad label:has(:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
 dialog input[type=date]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;padding:0 9px}dialog input::-webkit-calendar-picker-indicator{margin:0;padding:0}
@@ -238,10 +243,11 @@ dialog input[type=date]{-webkit-appearance:none;appearance:none;display:flex;ali
 <dialog id="ssheet" aria-labelledby="sstitle"><form id="sedit" method="dialog"><h2 id="sstitle" tabindex="-1" autofocus style="outline:0">Edit skill</h2>
   <label>Name<input id="s-name" maxlength="40" required></label><label>Area<select id="s-area"></select></label>
   <div class="row"><button class="btn go">Save skill</button><button class="btn" type="button" id="s-cancel">Cancel</button><button class="btn" type="button" id="s-del">Delete</button></div></form></dialog>
-<dialog id="menu" aria-labelledby="menutitle"><form method="dialog"><h2 id="menutitle" tabindex="-1" autofocus style="outline:0">Settings and data</h2>
+<dialog id="menu" aria-labelledby="menutitle"><form method="dialog"><div class="bar-top"><h2 id="menutitle" tabindex="-1" autofocus style="outline:0">Settings and data</h2><button id="m-shut" aria-label="Close"><svg class="i"><use href="#shut"/></svg></button></div>
   <label>Language<select id="m-lang"><option value="en">English</option><option value="nl">Nederlands</option><option value="fr">Français</option></select></label>
+  <fieldset id="m-sound"><legend>Sound</legend><label class="sw"><span>Music</span><input type="checkbox" role="switch" id="m-music"></label><label class="sw"><span>Sounds when you tap</span><input type="checkbox" role="switch" id="m-fx"></label><p class="sm dim" id="m-quiet" hidden>Quiet when your phone is on silent. No music while something else is playing.</p></fieldset>
   <fieldset><legend>Theme</legend><div id="themes"></div><p id="themenote" role="status" hidden></p></fieldset>
-  <p id="where">Your quests are saved on this phone, and the AI runs on it too. Nothing is sent anywhere, so keep a backup file somewhere safe.</p>
+  <p id="where">Your quests are saved on this phone, and the AI runs on it too. Nothing is sent anywhere, so keep a backup file somewhere safe.</p><p class="sm dim" id="wheremic" hidden>Only the speak button uses your phone’s own speech service. That one may use the internet to turn your voice into text.</p>
   <div class="row"><button class="btn go" type="button" id="m-out">Save a backup</button><button class="btn" type="button" id="m-in">Restore a backup</button><button class="btn" type="button" id="m-wipe">Delete everything</button><button class="btn" type="button" id="m-report" hidden>Copy error details</button></div>
   <p class="sm dim">Works with all-MiniLM-L6-v2 and paraphrase-multilingual-MiniLM-L12-v2 (Apache 2.0), ONNX Runtime (MIT), and the fonts Gabarito, Instrument Sans, Jersey 20, Almendra, Unbounded, Lilita One, Kaisei Decol, Texturina and Berkshire Swash (OFL).</p><div class="row"><button class="btn">Close</button></div></form></dialog>
 <input type="file" id="file" accept=".json,application/json" hidden>
@@ -253,11 +259,11 @@ dialog input[type=date]{-webkit-appearance:none;appearance:none;display:flex;ali
   <div class="wrap" style="padding-block:24px 40px"><h1>Put Life quests on your Home Screen</h1><p class="dim" style="margin-top:8px">Then it opens like any other app and works without internet.</p>
   <ol><li><svg class="i"><use href="#share"/></svg><span><b>Tap Share</b><span class="dim">It’s the square with an arrow. If you don’t see it, tap the three dots first.</span></span></li>
   <li><svg class="i"><use href="#plus"/></svg><span><b>Choose Add to Home Screen</b><span class="dim">Scroll down a little to find it, then tap Add.</span></span></li>
-  <li><svg class="i"><use href="#home"/></svg><span><b>Open it from your Home Screen</b><span class="dim">Stay on Wi-Fi the first time. It fetches about 55 MB once.</span></span></li></ol>
+  <li><svg class="i"><use href="#home"/></svg><span><b>Open it from your Home Screen</b><span class="dim">Stay on Wi-Fi the first time. It fetches about 60 MB once.</span></span></li></ol>
   <p class="sm dim">Quests you type here in the browser don’t move to the Home Screen app.</p><button class="btn" id="skip" style="margin-top:14px">Use it in the browser anyway</button></div></div>
 <div id="toast" role="status" hidden></div>
 
-<script src="store.js"></script><script src="lang/days.js"></script><script src="lang/en.js"></script><script src="lang/nl.js"></script><script src="lang/fr.js"></script><script src="lang/screens.js"></script><script src="ai/duration.js"></script><script src="ai/engine.js"></script><script src="ai/brain.js"></script>
+<script src="store.js"></script><script src="sound/list.js"></script><script src="sound.js"></script><script src="lang/days.js"></script><script src="lang/en.js"></script><script src="lang/nl.js"></script><script src="lang/fr.js"></script><script src="lang/screens.js"></script><script src="ai/duration.js"></script><script src="ai/engine.js"></script><script src="ai/brain.js"></script>
 <script>
 {
 /* ---------- rules of the game: change XP, levels and areas here ---------- */
@@ -301,11 +307,11 @@ const skillXp=(n,d=done())=>d.filter(q=>q.skills.some(s=>same(s,n))).reduce((t,q
 const addSkill=(name,area)=>{name=String(name||'').trim().slice(0,40);if(!name)return'';const s=skillNamed(name);if(s)return s.name;name=name[0].toUpperCase()+name.slice(1);put('skills',uid(),{name,area:AREAS[area]?area:'education',created:Date.now()});return name};
 
 /* ---------- finishing, failing, undoing ---------- */
-function finish(id,when,quiet){const q=Q(id);if(!q||q.status==='done')return;const was=levelOf(total(),PLAYER),old=S.quests.get(id),xp=XP[q.tier][q.effort-1];
+function finish(id,when,full){const q=Q(id);if(!q||q.status==='done')return;const was=levelOf(total(),PLAYER),old=S.quests.get(id),xp=XP[q.tier][q.effort-1];
   patch(id,{status:'done',xp,closed:when||Date.now(),run:null});const now=levelOf(total(),PLAYER);
-  burst(q,now>was);const won=Themes.LIST.find(t=>t.level>was&&t.level<=now);if(now>best){best=now;keepPrefs()}
+  burst(q,now>was);Sound.play(full?'time':now>was?'level':'done');const won=Themes.LIST.find(t=>t.level>was&&t.level<=now);if(now>best){best=now;keepPrefs()}
   toast(`+${xp} XP`,won?T('Level {n}: new theme {t}',{n:now,t:T(won.name)}):now>was?T('You reached level {n}',{n:now}):q.title,()=>put('quests',id,q.timer&&q.run?.at&&left(q)<=0?{...old,run:null}:old));render()}
-function fail(id){const q=Q(id);if(!q)return;const old=S.quests.get(id),k=quests().filter(x=>x.parent===id&&x.status==='done');patch(id,{status:'failed',closed:Date.now(),run:null});
+function fail(id){const q=Q(id);if(!q)return;const old=S.quests.get(id),k=quests().filter(x=>x.parent===id&&x.status==='done');patch(id,{status:'failed',closed:Date.now(),run:null});Sound.play('fail');
   toast(T('Failed'),k.length?T('You keep the {n} XP from preparing',{n:k.reduce((n,x)=>n+worth(x),0)}):q.title,()=>put('quests',id,old));render()}
 function remove(id){const old=S.quests.get(id);if(!old)return;del('quests',id);toast(T('Deleted'),old.title,()=>put('quests',id,old));render()}
 let tt;function toast(a,b,undo){const t=$('toast');t.hidden=true;t.innerHTML=`<b></b><span></span>${undo?`<button>${T('Undo')}</button>`:''}`;t.children[0].textContent=a;t.children[1].textContent=b.length>60?b.slice(0,58)+'…':b;void t.offsetWidth;t.hidden=false;if(undo)t.lastChild.onclick=()=>{undo();t.hidden=true;render()};clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)}
@@ -362,7 +368,7 @@ function startTimer(id){const q=Q(id);if(!q?.timer||q.status!=='open'||q.run?.at
 function pauseTimer(id){const q=Q(id);if(q?.run?.at)patch(id,{run:{at:null,ms:spent(q)}})}
 function resetTimer(id){const old=S.quests.get(id);if(!old?.run)return;patch(id,{run:null});toast(T('Back to zero'),old.title,()=>put('quests',id,old))}
 /* once a second: move the clocks, and finish what is full, also when the app was closed meanwhile */
-let pulse=null;function beat(){const l=loaded?quests().filter(runs):[];for(const q of l){const n=left(q);if(n<=0){finish(q.id,Date.now()+n);continue}
+let pulse=null;function beat(){const l=loaded?quests().filter(runs):[];for(const q of l){const n=left(q);if(n<=0){finish(q.id,Date.now()+n,n>-5000);continue}
     for(const e of document.querySelectorAll(`[data-left="${CSS.escape(q.id)}"]`))e.textContent=digits(n);for(const e of document.querySelectorAll(`[data-bar="${CSS.escape(q.id)}"]`))e.style.width=spent(q)/q.timer.min/600+'%'}
   if(l.length&&!pulse)pulse=setInterval(beat,1000);else if(!l.length&&pulse){clearInterval(pulse);pulse=null}}
 /* the Android app can tell you when a timer is full while it is closed */
@@ -453,7 +459,7 @@ $('s-del').onclick=()=>{const id=ui.sk,s=S.skills.get(id);$('ssheet').close();de
 $('addskill').addEventListener('submit',e=>{e.preventDefault();if(addSkill($('skillname').value))$('skillname').value='';render()});
 
 /* ---------- input ---------- */
-const send=()=>{const v=$('draft').value;if(!v.trim())return;$('draft').value='';say(v)};
+const send=()=>{const v=$('draft').value;if(!v.trim())return;$('draft').value='';Sound.play('send');say(v)};
 $('form').addEventListener('submit',e=>{e.preventDefault();send()});$('draft').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.tab)};
 $('due').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.late)ui.late=!ui.late;else{const w=b.dataset.w;ui.when=w&&w===ui.when?'':w;ui.late=false;if(w==='day')ui.on||=plus(today(),1);if(w==='span'&&!ui.a&&!ui.b){ui.a=today();ui.b=plus(today(),6)}}
@@ -477,10 +483,10 @@ let prefs={},best=1;const owned=new Set,keepPrefs=()=>Store.save('prefs',()=>({.
 const free=t=>t.price?owned.has(t.id):!t.level||Math.max(best,levelOf(total(),PLAYER))>=t.level,money=n=>new Intl.NumberFormat(LC(),{style:'currency',currency:'EUR'}).format(n);
 function drawThemes(){$('themes').innerHTML=Themes.LIST.map(t=>{const v=Themes.vars(t),f=v.field||'light-dark(#ffb8cb,#5b1439)',ok=free(t),on=(prefs.theme||'board')===t.id,cs=['#2456e6','#0f8f78','#c93fbf','#f08a00','#d92d3a'];
     return`<button type="button" data-th="${t.id}" aria-pressed="${on}" class="${t.scene?'wide':''}">${t.scene?`<span class="pv" style="background-image:${esc(Scenes.pic(t.id,Themes.night(t),'0 0 400 140'))}"></span>`:`<span class="pv" style="background:${v.field?f:'#ffb8cb'}">${cs.map(c=>`<i style="background:${c};border-radius:${t.shape.map(x=>x*2+'%').join(' ')}"></i>`).join('')}<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 1a5.500 5.500 0 0 1 3.500 9.700C14 16 15 19 18.500 22v4.500h-17V22C5 19 6 16 6.500 10.700A5.500 5.500 0 0 1 10 1z" fill="${v.pawn||'#1f45e0'}" stroke="#0004"/></svg></span>`}<span class="nm" style="font-family:${(t.font||'inherit').replace(/"/g,"'")}">${esc(T(t.name))}</span><span class="st">${ok?'':ico('lock')}${on?T('In use'):ok?(t.level||t.price?T('Unlocked'):T('Free')):t.price?money(t.price):T('Level {n}',{n:t.level})}</span></button>`}).join('')}
-$('themes').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;const t=Themes.by(b.dataset.th),n=$('themenote'),x=$('menu').scrollTop;Themes.apply(t.id);
+$('themes').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;const t=Themes.by(b.dataset.th),n=$('themenote'),x=$('menu').scrollTop;Themes.apply(t.id);Sound.play('tab');
   if(free(t)){prefs.theme=t.id;keepPrefs();try{localStorage.setItem('look',t.id)}catch{}n.hidden=true}else{n.hidden=false;n.textContent=t.price?T(window.Native?.buy?'This is a preview.':'This is a preview. You will be able to buy {t} for {p} in the Android app, through Google Play.',{t:T(t.name),p:money(t.price)}):T('This is a preview. You get {t} at level {n}. You are at level {l}.',{t:T(t.name),n:t.level,l:levelOf(total(),PLAYER)});if(t.price&&window.Native?.buy)Native.buy(t.id)}
   drawThemes();$('menu').scrollTop=x;if(!n.hidden)n.scrollIntoView({block:'nearest'});$('themes').querySelector(`[data-th="${t.id}"]`).focus({preventScroll:true})};
-$('menu').addEventListener('close',()=>{const mine=prefs.theme||'board';if(Themes.now!==mine)Themes.apply(mine)});
+$('menu').addEventListener('close',()=>{ear?.abort?.();const mine=prefs.theme||'board';if(Themes.now!==mine)Themes.apply(mine)});
 /* Google Play calls this once buying is connected: the full list of paid themes this person owns */
 window.lifeOwned=ids=>{owned.clear();for(const i of ids)owned.add(i);keepPrefs();if($('menu').open){drawThemes();const t=Themes.by(Themes.now);if(t.price&&free(t)){prefs.theme=t.id;keepPrefs();$('themenote').hidden=true;drawThemes()}}};
 function speak(l,keep){ui.lang=Lang[l]?l:'en';Screens.use(ui.lang);examples();if(keep){prefs.lang=ui.lang;keepPrefs()}if($('menu').open){drawThemes();$('themenote').hidden=true}if(loaded){render();if($('install').hidden||installed)Brain.start(ui.lang).then(()=>{if(document.querySelector('.think'))render()}).catch(e=>console.error(e))}}
@@ -492,7 +498,7 @@ function drawBoard(){const th=Themes.by(Themes.now),sc=th.scene&&Scenes.get(th.i
   const sh=th.shape,p=$('route'),L=p.getTotalLength(),n=Math.round(L/54),ks=Object.keys(AREAS);let h=sc?`<g>${sc.draw(dk)}</g>`:'';const face=(y,f)=>sc?`<path d="${Scenes.shape(th.id)}" transform="translate(0 ${y}) scale(.5) translate(-50 -50)" ${f}/>`:`<path d="${Themes.tile(sh,50,y)}" ${f}/>`;for(let i=0;i<n;i++){const s=(i+.5)/n*L,a=p.getPointAtLength(s),b=p.getPointAtLength(Math.min(L,s+1)),r=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI,k=ks[(i*3+1)%8];
   h+=`<g transform="translate(${a.x} ${a.y}) rotate(${sc?0:r})">${face(4,'style="fill:var(--shade)" opacity=".28"')}${face(0,`fill="${AREAS[k][1]}"`)}<svg x="-13" y="-13" width="26" height="26" class="i" style="color:${AREAS[k][2]}"><use href="#${k}"/></svg></g>`}
   const a=p.getPointAtLength((Math.round(n*.535)+.5)/n*L);h+=sc?`<g transform="translate(${a.x-23} ${a.y-62}) scale(2.300)"><ellipse cx="10" cy="27" rx="10" ry="2.500" opacity=".3"/>${Scenes.PAWN[th.id]()}</g>`:`<g transform="translate(${a.x-24} ${a.y-70}) scale(2.400)"><ellipse cx="11" cy="27" rx="11" ry="3" style="fill:var(--shade)" opacity=".3"/><path d="M10 1a5.500 5.500 0 0 1 3.500 9.700C14 16 15 19 18.500 22v4.500h-17V22C5 19 6 16 6.500 10.700A5.500 5.500 0 0 1 10 1z" style="fill:var(--pawn)"/><path d="M10 1a5.500 5.500 0 0 1 3.500 9.700C14 16 15 19 18.500 22v4.500H11C12 17 13 8 10 1z" style="fill:var(--pawn2)"/></g>`;$('stones').innerHTML=h}
-Themes.onchange(()=>{drawBoard();if(loaded&&ui.tab==='path')drawPath()});drawBoard();
+Themes.onchange(()=>{Sound.theme(Themes.now);drawBoard();if(loaded&&ui.tab==='path')drawPath()});Sound.theme(Themes.now);drawBoard();
 
 /* ---------- iPhone and iPad ---------- */
 const ios=!window.Native&&(/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1),installed=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
@@ -507,13 +513,31 @@ const fill=d=>{for(const c in S){S[c]=new Map(Object.entries(d[c]&&typeof d[c]==
 function restore(text){let d;try{d=JSON.parse(text)}catch{}if(d?.app!=='life-quests'||!d.quests){toast(T('Not restored'),T("That file isn't a Life quests backup."));return}const old=pack();fill(d);toast(T('Restored'),plural(S.quests.size,'quest'),()=>fill(old))}
 window.lifeImport=restore;window.lifeSaved=ok=>toast(T(ok?'Saved':'Not saved'),T(ok?'Your backup file is ready.':'The backup file could not be written.'));
 window.lifeBack=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}if(ui.tab!=='chat'){go('chat');return true}return false};
-$('more').onclick=()=>{$('m-wipe').textContent=T('Delete everything');delete $('m-wipe').dataset.sure;$('m-lang').value=ui.lang;$('themenote').hidden=true;drawThemes();$('menu').showModal();$('menu').scrollTop=0};
+$('more').onclick=()=>{$('m-wipe').textContent=T('Delete everything');delete $('m-wipe').dataset.sure;$('m-lang').value=ui.lang;$('m-music').checked=prefs.music!==false;$('m-fx').checked=prefs.fx!==false;$('themenote').hidden=true;drawThemes();$('menu').showModal();$('menu').scrollTop=0};
+$('menu').addEventListener('click',e=>{if(e.target===$('menu'))$('menu').close()});
+for(const k of['music','fx'])$('m-'+k).onchange=e=>{prefs[k]=e.target.checked;keepPrefs();Sound.set({[k]:prefs[k]});if(k==='fx'&&prefs.fx)Sound.play('tab')};
+$('m-quiet').hidden=!window.Native?.quiet;
+/* every button makes a sound; the ones that finish, send or fail something have their own */
+document.addEventListener('click',e=>{const b=e.target.closest?.('button,label.sw,.rad label,summary');if(!b||e.target.matches('.sw *,.rad span')||b.matches('.sw')||b.id==='send'||b.id==='mic'||['done','fail','sug','sugall','retry'].includes(b.dataset.act)||b.dataset.th)return;Sound.play(b.closest('nav')?'tab':'tap')},true);
+
+/* ---------- the speak button: the phone's own speech service writes, you still press send ---------- */
+const Ear=window.Native?.listen?null:window.SpeechRecognition||window.webkitSpeechRecognition;let ear=null;
+const hearing=on=>{$('mic').setAttribute('aria-pressed',on);$('mic').setAttribute('aria-label',T(on?'Stop listening':'Say it'));Sound.talking(on)};
+window.lifeHeard=(text,why)=>{hearing(false);text=String(text||'').trim();if(text){const d=$('draft'),was=d.value.trim();d.value=(was?was+' ':'')+(was?text:text[0].toUpperCase()+text.slice(1));d.dispatchEvent(new Event('input'));d.scrollTop=d.scrollHeight;return}
+  if(why==='none')toast(T('No speech service'),T('Use the microphone on your keyboard.'));else if(why==='denied')toast(T('No microphone'),T('Allow it for this page, or use your keyboard’s.'));else if(why==='quiet')toast(T('Nothing heard'),T('Tap the microphone and try again.'))};
+$('mic').onclick=()=>{
+  if(window.Native?.listen){hearing(true);Native.listen(LC(),T('What do you want to do?'));return}
+  if(ios&&installed||!Ear){$('draft').focus();toast(T('Talk with your keyboard'),T('Tap the microphone at the bottom of the keyboard.'));return}
+  if(ear){ear.stop();return}
+  let got='',err='';ear=new Ear;ear.lang=LC();ear.interimResults=false;ear.maxAlternatives=1;ear.onresult=e=>{got=[...e.results].map(r=>r[0].transcript).join(' ')};ear.onerror=e=>err={'not-allowed':'denied','audio-capture':'denied','service-not-allowed':'none','language-not-supported':'none',network:'none',aborted:'stop'}[e.error]??'quiet';
+  ear.onend=()=>{ear=null;lifeHeard(got,got?'':err||'quiet')};hearing(true);try{ear.start()}catch(e){ear=null;lifeHeard('','none')}};
+$('mic').hidden=!(window.Native?.listen||Ear||ios);$('wheremic').hidden=$('mic').hidden;
 $('m-out').onclick=()=>{$('menu').close();Store.exportFile('life-quests-'+today()+'.json',JSON.stringify(pack()))};
 if(window.Native?.copyReport){$('m-report').hidden=false;$('m-report').onclick=()=>{Native.copyReport();$('menu').close();toast(T('Copied'),T('No quests are in it.'))}}
 $('m-in').onclick=()=>{$('menu').close();if(!Store.importFile())$('file').click()};
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)restore(await f.text())};
 $('m-wipe').onclick=e=>{if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent=T('Tap again to delete it all');return}const old=pack();$('menu').close();fill({});toast(T('Deleted'),T('All quests, skills and chat'),()=>fill(old))};
-(async()=>{const pref=(await Store.load('prefs')).data;prefs={lang:pref?.lang,theme:Themes.LIST.some(t=>t.id===pref?.theme)?pref.theme:'board'};best=+pref?.best||1;for(const i of pref?.owned||[])owned.add(i);Themes.apply(prefs.theme);const tongue=(navigator.languages||[navigator.language]).map(x=>String(x).slice(0,2)).find(x=>Lang[x]);speak(pref?.lang||tongue||'en');let bad=false;for(const c in S){const r=await Store.load(c);if(r.bad)bad=true;S[c]=new Map(Object.entries(r.data||{}))}loaded=true;best=Math.max(best,levelOf(total(),PLAYER));ready();go('chat');syncAlarms();try{window.Native?.ready?.()}catch{}if(bad)note(T("Some saved data couldn't be read. If you have a backup file, restore it from the menu at the top."));
+(async()=>{const pref=(await Store.load('prefs')).data;Sound.set({music:pref?.music!==false,fx:pref?.fx!==false});prefs={music:pref?.music!==false,fx:pref?.fx!==false,lang:pref?.lang,theme:Themes.LIST.some(t=>t.id===pref?.theme)?pref.theme:'board'};best=+pref?.best||1;for(const i of pref?.owned||[])owned.add(i);Themes.apply(prefs.theme);const tongue=(navigator.languages||[navigator.language]).map(x=>String(x).slice(0,2)).find(x=>Lang[x]);speak(pref?.lang||tongue||'en');let bad=false;for(const c in S){const r=await Store.load(c);if(r.bad)bad=true;S[c]=new Map(Object.entries(r.data||{}))}loaded=true;best=Math.max(best,levelOf(total(),PLAYER));ready();go('chat');syncAlarms();try{window.Native?.ready?.()}catch{}if(bad)note(T("Some saved data couldn't be read. If you have a backup file, restore it from the menu at the top."));
   /* the offline copy downloads first, so the model is fetched once and not twice */
   if('serviceWorker'in navigator&&!window.Native&&isSecureContext)Brain.gate=(async()=>{const reg=await navigator.serviceWorker.register('sw.js');if(navigator.serviceWorker.controller)return;const w=reg.installing;await Promise.race([new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true})),new Promise(r=>w?.addEventListener('statechange',()=>w.state==='redundant'&&r()))])})().catch(e=>console.warn(e));
   if($('install').hidden)setTimeout(()=>Brain.start(ui.lang).then(()=>{if(document.querySelector('.think'))render()}).catch(e=>console.error(e)),400)})();

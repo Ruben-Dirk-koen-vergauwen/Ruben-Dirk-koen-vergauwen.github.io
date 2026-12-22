@@ -1,0 +1,2 @@
+/* written by tools/make_sound.py: how long each tune is, and where each sound starts after the tick */
+window.SOUNDS={"loops": {"snow": 97.91304, "sakura": 55.13513, "keep": 52.17392, "isles": 65.80646, "board": 36.22642, "ink": 41.14285, "forest": 43.2, "reef": 38.4, "lantern": 38.91892, "arcade": 27.82608, "grimoire": 66.66667, "mars": 51.42856}, "fx": {"tap": [0.2, 0.3], "tab": [0.62, 0.45], "send": [1.19, 0.6], "done": [1.91, 1.3], "level": [3.33, 2.2], "fail": [5.65, 1], "time": [6.77, 2.4]}};
