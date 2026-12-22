@@ -258,7 +258,7 @@ dialog input[type=date]{-webkit-appearance:none;appearance:none;display:flex;ali
   <label>Name<input id="s-name" maxlength="40" required></label><label>Area<select id="s-area"></select></label>
   <div class="row"><button class="btn go">Save skill</button><button class="btn" type="button" id="s-cancel">Cancel</button><button class="btn" type="button" id="s-del">Delete</button></div></form></dialog>
 <dialog id="menu" aria-labelledby="menutitle"><form method="dialog"><div class="bar-top"><h2 id="menutitle" tabindex="-1" autofocus style="outline:0">Settings and data</h2><button id="m-shut" aria-label="Close"><svg class="i"><use href="#shut"/></svg></button></div>
-  <label>Language<select id="m-lang"><option value="en">English</option><option value="nl">Nederlands</option><option value="fr">Français</option></select></label>
+  <label>Language<select id="m-lang"><option value="en">English</option><option value="nl">Nederlands</option><option value="fr">Français</option><option value="es">Español</option></select></label>
   <fieldset id="m-sound"><legend>Sound</legend><label class="sw"><span>Music</span><input type="checkbox" role="switch" id="m-music"></label><label class="sw"><span>Sounds when you tap</span><input type="checkbox" role="switch" id="m-fx"></label><p class="sm dim" id="m-quiet" hidden>Quiet when your phone is on silent. No music while something else is playing.</p></fieldset>
   <fieldset><legend>Theme</legend><div id="themes"></div><p id="themenote" role="status" hidden></p></fieldset>
   <p id="where">Your quests are saved on this phone, and the AI runs on it too. Nothing is sent anywhere, so keep a backup file somewhere safe.</p><p class="sm dim" id="wheremic" hidden>Only the speak button uses your phone’s own speech service. That one may use the internet to turn your voice into text.</p>
@@ -277,7 +277,7 @@ dialog input[type=date]{-webkit-appearance:none;appearance:none;display:flex;ali
   <p class="sm dim">Quests you type here in the browser don’t move to the Home Screen app.</p><button class="btn" id="skip" style="margin-top:14px">Use it in the browser anyway</button></div></div>
 <div id="toast" role="status" hidden></div>
 
-<script src="store.js"></script><script src="sound/list.js"></script><script src="sound.js"></script><script src="lang/days.js"></script><script src="lang/en.js"></script><script src="lang/nl.js"></script><script src="lang/fr.js"></script><script src="lang/screens.js"></script><script src="ai/duration.js"></script><script src="ai/names.js"></script><script src="ai/edit.js"></script><script src="ai/settings.js"></script><script src="ai/engine.js"></script><script src="ai/brain.js"></script>
+<script src="store.js"></script><script src="sound/list.js"></script><script src="sound.js"></script><script src="lang/days.js"></script><script src="lang/en.js"></script><script src="lang/nl.js"></script><script src="lang/fr.js"></script><script src="lang/es.js"></script><script src="lang/screens.js"></script><script src="ai/duration.js"></script><script src="ai/names.js"></script><script src="ai/edit.js"></script><script src="ai/settings.js"></script><script src="ai/engine.js"></script><script src="ai/brain.js"></script>
 <script>
 {
 /* ---------- rules of the game: change XP, levels and areas here ---------- */

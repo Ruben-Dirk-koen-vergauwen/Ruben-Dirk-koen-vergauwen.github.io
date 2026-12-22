@@ -1,6 +1,6 @@
 /* Runs the sentence models on the device. Works in a worker and on the page.
    base:  all-MiniLM-L6-v2 (English)
-   multi: paraphrase-multilingual-MiniLM-L12-v2, cut down to English, Dutch and French word pieces */
+   multi: paraphrase-multilingual-MiniLM-L12-v2, cut down to English, Dutch, French and Spanish word pieces */
 (function (g) {
   const sets = {}; let root = '';
   const read = (url, type) => new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = type; x.onload = () => x.response && x.status < 400 ? ok(x.response) : no(Error('cannot read ' + url)); x.onerror = () => no(Error('cannot read ' + url)); x.send(); });
@@ -19,7 +19,7 @@
       return [...out.slice(0, 63), 102];
     };
   }
-  /* All three languages: the most likely split into SentencePiece units */
+  /* The other languages: the most likely split into SentencePiece units */
   function unigram(text) {
     const list = JSON.parse(text), V = new Map(list.map(([p, s], i) => [p, [i, s]])); let long = 1, low = 0; for (const [p, s] of list) { long = Math.max(long, p.length); low = Math.min(low, s); } low -= 10;
     return t => {
