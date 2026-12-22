@@ -3,10 +3,15 @@
   const { D, reader, R } = g.Days;
   const MON = 'janvier février mars avril mai juin juillet août septembre octobre novembre décembre'.split(' '), DAY = 'dimanche lundi mardi mercredi jeudi vendredi samedi'.split(' '), NUM = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, quinze: 15, quelques: 3 };
   const n = x => NUM[x.toLowerCase()] || +x, U = x => ({ j: 'd', s: 'w', m: 'm', a: 'y' })[x[0].toLowerCase()], part = '(?: (?:matin|midi|après-midi|aprem|soir))?', nums = '(une?|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|quinze|quelques|\\d{1,3})', pre = "(?:(?:d'ici|avant|pour|jusqu'à|jusqu'au|dès|à partir de) )?";
+  const C = g.Days.COUNT.fr, cnt = '(?:environ |encore |à peu près )?(' + C.re + ')', unit = '\\s+(jours?|semaines?|mois|ans?|années?)', far = (k, x, u) => g.Days.later(k, x, U(u));
+  const from = (h, a, b, c) => a ? h.today : b ? h.add(/^apr/i.test(b) ? 2 : 1) : h.add((DAY.indexOf(c.toLowerCase()) - D(h.today).getDay() + 7) % 7 || 7);
   const when = reader({
     months: ['janvier|janv', 'février|fevrier|fév|fev', 'mars', 'avril|avr', 'mai', 'juin', 'juillet|juil', 'août|aout', 'septembre|sept', 'octobre|oct', 'novembre|nov', 'décembre|decembre|déc|dec'],
     pre: "(?:(?:d'ici|avant|pour|jusqu'au|dès|à partir du|vers|du|au) )?(?:le )?", first: '(?:er|e)?', only: "(?:en|au mois de|d'ici|avant|début|fin|courant|pour)",
     rel: [
+      [R("\\b(?:dans |d'ici )?" + cnt + unit + " (?:à partir (?:de |d')|après |à compter (?:de |d'))(?:(maintenant|aujourd'hui)|(après-demain|demain)|(" + DAY.join('|') + '))(?: prochain)?\\b'), (m, h) => h.past ? null : far(from(h, m[3], m[4], m[5]), C.num(m[1]), m[2])],
+      [R('\\b(?:(aujourd\'hui)|(après-demain|demain)|(' + DAY.join('|') + ')) en (huit|quinze)\\b'), (m, h) => g.Days.later(from(h, m[1], m[2], m[3]), m[4].toLowerCase() === 'huit' ? 7 : 14, 'd')],
+      [R("\\b(?:dans|d'ici|sous|après) (?:les )?" + cnt + unit + '\\b'), (m, h) => h.past ? null : far(h.today, C.num(m[1]), m[2])], [R("\\b(?:dans|d'ici) (?:une semaine et demie|un mois et demi)\\b"), (m, h) => h.add(/semaine/i.test(m[0]) ? 11 : 45)],
       [R('\\b' + pre + 'après-demain' + part + '\\b'), (m, h) => h.add(2)], [R('\\bavant-hier' + part + '\\b'), (m, h) => h.add(-2)], [R('\\bhier' + part + '\\b'), (m, h) => h.add(-1)], [R('\\b' + pre + 'demain' + part + '\\b'), (m, h) => h.add(1)],
       [R("\\b" + pre + "(?:aujourd'hui|ce soir|ce matin|ce midi|cet après-midi|cet aprem|cette nuit)\\b"), (m, h) => h.today],
       [R("\\b(?:dans|d'ici) " + nums + ' (jours?|semaines?|mois|ans?|années?)\\b'), (m, h) => h.shift(U(m[2]), n(m[1]))], [R('\\bil y a ' + nums + ' (jours?|semaines?|mois)\\b'), (m, h) => h.shift(U(m[2]), -n(m[1]))],

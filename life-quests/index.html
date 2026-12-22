@@ -123,7 +123,7 @@ main{flex:1;overflow:hidden;display:flex;flex-direction:column}
 .sec{margin-top:30px}.sec:first-child{margin-top:0}.sec>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
 .q{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.ai .q{border:1.5px solid var(--line);border-radius:16px;padding:11px 12px}
 .q .mid{flex:1;min-height:44px}.q b{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
-.meta{display:flex;flex-wrap:wrap;gap:1px 12px;font-size:14px;color:var(--dim);align-items:center;margin-top:2px}.late{color:var(--late);font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:1px 12px;font-size:14px;color:var(--dim);align-items:center;margin-top:2px}.late{color:var(--late);font-weight:600}.code{font:700 calc(15px*var(--hs))/1.35 var(--head);color:var(--ink)}.long .code{color:var(--deepink)}
 .pips{display:inline-flex;gap:3px}.pips i{width:8px;height:8px;border-radius:2.500px;background:var(--line)}.pips i.on{background:var(--accent)}
 .done{flex:none;min-height:44px;padding:0 13px 0 10px;border-radius:12px;background:var(--accent);color:var(--on);font:700 calc(15px*var(--hs)) var(--head);display:flex;align-items:center;gap:5px;white-space:nowrap}.done svg{width:18px;height:18px}
 .q.closed b{color:var(--dim)}.q.closed .tok{opacity:.55}.earned{flex:none;font:700 calc(15px*var(--hs)) var(--head);color:var(--accent);white-space:nowrap}.again{flex:none;min-height:44px;padding:0 6px;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
@@ -202,7 +202,7 @@ dialog .sw{display:flex;align-items:center;justify-content:space-between;gap:12p
 dialog input[type=date]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;padding:0 9px}dialog input::-webkit-calendar-picker-indicator{margin:0;padding:0}
 #themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#themes button{border:2px solid var(--line);border-radius:14px;overflow:hidden;display:grid;font-weight:600}#themes button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 #themes .wide{grid-column:1/-1}#themes .wide .pv{height:118px;background:center/cover}#themes .pv{height:66px;display:flex;align-items:center;justify-content:center;gap:4px;position:relative}#themes .pv i{width:26px;height:26px}#themes .pv svg{position:absolute;left:50%;top:8px;width:22px;translate:-50% 0}
-#themes .nm{padding:8px 10px 0;font-size:15px;line-height:1.2}#themes .st{padding:2px 10px 9px;font-size:13px;font-weight:500;color:var(--dim);display:flex;gap:5px;align-items:center}#themes .st svg{width:14px;height:14px;flex:none}#themenote{background:var(--soft);border-radius:12px;padding:11px 13px;margin-top:10px;font-weight:500;font-size:15px}
+#themes .nm{padding:8px 10px 0;font-size:15px;line-height:1.2}#themes .st{padding:2px 10px 9px;font-size:13px;font-weight:500;color:var(--dim);display:flex;gap:5px;align-items:center}#themes .st svg{width:14px;height:14px;flex:none}#themenote{position:sticky;bottom:10px;z-index:1;border:2px solid var(--accent);background:var(--soft);border-radius:12px;padding:11px 13px;margin-top:10px;font-weight:500;font-size:15px}
 #toast{position:fixed;left:50%;bottom:calc(104px + var(--kb,0px) + env(safe-area-inset-bottom,0px));translate:-50% 0;background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);width:max-content;min-height:56px;z-index:5;animation:rise .25s}#toast b{font:700 calc(20px*var(--hs)) var(--head);white-space:nowrap}#toast b,#toast button{flex:none}#toast button{min-height:44px;padding:0 14px;font-weight:600;border-radius:11px;background:var(--tint)}@keyframes rise{from{transform:translateY(16px);opacity:0}}
 .bit{position:fixed;width:16px;height:16px;border-radius:var(--r-bit);background:var(--c);z-index:6;pointer-events:none;animation:fly .9s cubic-bezier(.15,.7,.4,1) forwards}@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 </style>
@@ -277,14 +277,14 @@ dialog input[type=date]{-webkit-appearance:none;appearance:none;display:flex;ali
   <p class="sm dim">Quests you type here in the browser don’t move to the Home Screen app.</p><button class="btn" id="skip" style="margin-top:14px">Use it in the browser anyway</button></div></div>
 <div id="toast" role="status" hidden></div>
 
-<script src="store.js"></script><script src="sound/list.js"></script><script src="sound.js"></script><script src="lang/days.js"></script><script src="lang/en.js"></script><script src="lang/nl.js"></script><script src="lang/fr.js"></script><script src="lang/screens.js"></script><script src="ai/duration.js"></script><script src="ai/edit.js"></script><script src="ai/engine.js"></script><script src="ai/brain.js"></script>
+<script src="store.js"></script><script src="sound/list.js"></script><script src="sound.js"></script><script src="lang/days.js"></script><script src="lang/en.js"></script><script src="lang/nl.js"></script><script src="lang/fr.js"></script><script src="lang/screens.js"></script><script src="ai/duration.js"></script><script src="ai/names.js"></script><script src="ai/edit.js"></script><script src="ai/settings.js"></script><script src="ai/engine.js"></script><script src="ai/brain.js"></script>
 <script>
 {
 /* ---------- rules of the game: change XP, levels and areas here ---------- */
 const AREAS={education:['Education','#2456e6','#fff'],health:['Health','#d92d3a','#fff'],sports:['Sports','#f08a00','#2b1400'],friends:['Friends','#0f8f78','#fff'],creative:['Creative','#c93fbf','#fff'],home:['Home','#a3591f','#fff'],work:['Work','#2f9fe0','#04202f'],leisure:['Leisure','#c9a200','#2b2200']};
 const XP={short:[5,10,15,20,25],mid:[40,55,70,85,100],long:[200,300,400,500,600]};
 const TIER={short:'Short-term',mid:'Mid-term',long:'Long-term'};
-const need=(l,u)=>u*l*(l-1),levelOf=(x,u)=>Math.floor((1+Math.sqrt(1+4*x/u))/2),PLAYER=50,SKILL=20;
+const need=(l,u)=>u*l*(l-1),levelOf=(x,u)=>Math.floor((1+Math.sqrt(1+4*x/u))/2),PLAYER=50,SKILL=50,LATE=.25; /* a skill reaches level 2 at 100 XP; a quest loses this part of its XP for every day it is late */
 
 const T=Screens.t,LC=()=>Lang[ui.lang].locale;
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -303,14 +303,18 @@ const S={quests:new Map,skills:new Map,chat:new Map},ui={tab:'chat',area:'',find
 let loaded=false,ready,started=new Promise(r=>ready=r);
 const save=c=>{if(loaded)Store.save(c,()=>Object.fromEntries(S[c]))};
 Store.onfail=()=>note(T("That change didn't save. Your phone may be out of space."));
-const put=(c,id,d)=>{S[c].set(id,d);save(c);if(c==='quests')queueMicrotask(syncAlarms)},del=(c,id)=>{S[c].delete(id);save(c);if(c==='quests')queueMicrotask(syncAlarms)};
+/* the made-up name of a quest. Names that were ever given stay in the settings file, so none comes back */
+const named=new Set,christen=q=>{const act=[...S.quests.values()].filter(x=>x.code&&(x.status||'open')==='open').map(x=>x.code);q.code=Names.next(named,act);named.add(q.code)};
+const put=(c,id,d)=>{if(c==='quests'&&loaded){if(d.code)named.add(d.code);else if((d.status||'open')==='open'){d={...d};christen(d);queueMicrotask(keepPrefs)}}S[c].set(id,d);save(c);if(c==='quests')queueMicrotask(syncAlarms)},del=(c,id)=>{S[c].delete(id);save(c);if(c==='quests')queueMicrotask(syncAlarms)};
 const mend=t=>{const m=Math.round(+t?.min);return m>=1?{min:Math.min(1440,m),split:t.split!==false}:null};
 const note=t=>{$('note').hidden=!t;$('notetext').textContent=t||''};
 
 const clean=(id,q)=>({id,...q,title:String(q.title||T('Untitled')),tier:XP[q.tier]?q.tier:'short',area:AREAS[q.area]?q.area:'home',effort:Math.min(5,Math.max(1,Math.round(q.effort)||1)),skills:Array.isArray(q.skills)?q.skills.map(String):[],status:q.status||'open',timer:mend(q.timer),run:q.run&&typeof q.run==='object'?{at:+q.run.at||null,ms:Math.max(0,+q.run.ms||0)}:null});
 const quests=()=>[...S.quests].map(([id,q])=>clean(id,q));
 const Q=id=>S.quests.has(id)?clean(id,S.quests.get(id)):null;
-const worth=q=>q.status==='done'&&q.xp?q.xp:XP[q.tier][q.effort-1];
+/* days past the due date on that day. A long-term goal has the date of the event itself, and how it went is often known later, so it is never late */
+const lateBy=(q,day=today())=>q.due&&q.tier!=='long'?Math.max(0,gap(q.due,day)):0,cut=(q,day)=>Math.max(0,1-LATE*lateBy(q,day)),pay=(q,day)=>Math.round(XP[q.tier][q.effort-1]*cut(q,day));
+const worth=q=>q.status==='done'?q.xp??XP[q.tier][q.effort-1]:pay(q);
 const done=()=>quests().filter(q=>q.status==='done');
 const total=()=>done().reduce((n,q)=>n+worth(q),0);
 const strip=({id,...q})=>q;
@@ -321,7 +325,7 @@ const skillXp=(n,d=done())=>d.filter(q=>q.skills.some(s=>same(s,n))).reduce((t,q
 const addSkill=(name,area)=>{name=String(name||'').trim().slice(0,40);if(!name)return'';const s=skillNamed(name);if(s)return s.name;name=name[0].toUpperCase()+name.slice(1);put('skills',uid(),{name,area:AREAS[area]?area:'education',created:Date.now()});return name};
 
 /* ---------- finishing, failing, undoing ---------- */
-function finish(id,when,full){const q=Q(id);if(!q||q.status==='done')return;const was=levelOf(total(),PLAYER),old=S.quests.get(id),xp=XP[q.tier][q.effort-1];
+function finish(id,when,full){const q=Q(id);if(!q||q.status==='done')return;const was=levelOf(total(),PLAYER),old=S.quests.get(id),xp=pay(q,key(when||Date.now()));
   patch(id,{status:'done',xp,closed:when||Date.now(),run:null});const now=levelOf(total(),PLAYER);
   burst(q,now>was);Sound.play(full?'time':now>was?'level':'done');const won=Themes.LIST.find(t=>t.level>was&&t.level<=now);if(now>best){best=now;keepPrefs()}
   toast(`+${xp} XP`,won?T('Level {n}: new theme {t}',{n:now,t:T(won.name)}):now>was?T('You reached level {n}',{n:now}):q.title,()=>put('quests',id,q.timer&&q.run?.at&&left(q)<=0?{...old,run:null}:old));render()}
@@ -335,10 +339,11 @@ function burst(q,big){if(matchMedia('(prefers-reduced-motion:reduce)').matches)r
 /* ---------- the on-device AI reads the message and returns actions (ai/brain.js) ---------- */
 function context(m){const t=today(),all=quests(),d=all.filter(q=>q.status==='done'),lp={};for(const a in AREAS){const x=d.filter(q=>q.area===a);lp[a]={xp14:x.filter(q=>gap(key(q.closed),t)<14).reduce((n,q)=>n+worth(q),0),last:x.length?Math.min(...x.map(q=>gap(key(q.closed),t))):null}}
   const ai=msgs().filter(x=>x.role==='ai').pop();
-  return{lang:ui.lang,today:t,open:all.filter(q=>q.status==='open').sort((a,b)=>b.created-a.created),skills:[...S.skills.values()].map(s=>s.name),closed:all.filter(q=>q.status!=='open').sort((a,b)=>b.closed-a.closed).slice(0,40),xp:XP,lifepath:lp,last:ai?.cards||[],ask:ai?.ask||null,hint:m?.for||null,fixed:all.filter(q=>q.fixed).sort((a,b)=>b.fixed-a.fixed).slice(0,60).map(q=>({title:q.title,tier:q.tier,effort:q.effort,area:q.area}))}}
+  return{lang:ui.lang,today:t,open:all.filter(q=>q.status==='open').sort((a,b)=>b.created-a.created),skills:[...S.skills.values()].map(s=>s.name),themes:Themes.LIST.map(t=>({id:t.id,free:free(t),now:look()===t.id,level:t.level,price:t.price&&!free(t)?money(t.price):null})),closed:all.filter(q=>q.status!=='open').sort((a,b)=>b.closed-a.closed).slice(0,40),xp:XP,lifepath:lp,last:ai?.cards||[],ask:ai?.ask||null,hint:m?.for||null,fixed:all.filter(q=>q.fixed).sort((a,b)=>b.fixed-a.fixed).slice(0,60).map(q=>({title:q.title,tier:q.tier,effort:q.effort,area:q.area}))}}
 
 function apply(r){
-  const gone=[],before=new Map;const acts=Array.isArray(r?.actions)?r.actions.filter(a=>a&&typeof a==='object').slice(0,25):[],cards=[],sk=[],ref={},wins=[];
+  for(const a of r?.actions||[])if(a?.do==='set')setUp(a);
+  const gone=[],before=new Map;const acts=Array.isArray(r?.actions)?r.actions.filter(a=>a&&typeof a==='object'&&a.do!=='set').slice(0,25):[],cards=[],sk=[],ref={},wins=[];
   const id=x=>ref[x]||(S.quests.has(x)?x:null),rank=a=>a.do==='skill'?0:a.do==='add'&&a.tier==='long'?1:2,stamp=(d)=>isDay(d)&&d<today()?from(d).getTime():Date.now();
   const names=l=>(Array.isArray(l)?l:[]).map(n=>skillNamed(String(n))?.name).filter(Boolean).slice(0,2);
   for(const a of acts.sort((x,y)=>rank(x)-rank(y))){
@@ -392,9 +397,9 @@ let pulse=null;function beat(){const l=loaded?quests().filter(runs):[];for(const
 let alarms='';function syncAlarms(){if(!window.Native?.alarms||!loaded)return;const j=JSON.stringify(quests().filter(runs).map(q=>({id:q.id,at:Math.round(q.run.at+q.timer.min*6e4-q.run.ms),title:T('Time is up'),text:q.title})));if(j!==alarms){alarms=j;try{Native.alarms(j)}catch(e){console.warn(e)}}}
 
 function row(q){const p=q.parent&&Q(q.parent),late=q.due&&q.due<today(),shut=q.status!=='open';
-  const tm=shut?'':timer(q);return`<div class="q ${shut?'closed':''} ${tm?'timed':''}" data-id="${esc(q.id)}">${tok(q.area)}<button class="mid" data-act="edit" aria-label="${T('Edit')} ${esc(q.title)}"><b>${esc(q.title)}</b><span class="meta">${shut?`<span>${T(q.status==='failed'?'Failed':'Done')} ${esc(low(nice(key(q.closed))))}</span>`:`<span>${T(TIER[q.tier])}</span>${pips(q.effort)}${q.due?`<span class="${late?'late':''}">${late?esc(T('Since {d}',{d:low(nice(q.due))})):esc(nice(q.due))}</span>`:''}`}${p?`<span>${T('for {t}',{t:esc(p.title)})}</span>`:''}</span></button>${q.status==='open'?`<button class="done" data-act="done" aria-label="${T('Complete')} ${esc(q.title)}, ${worth(q)} XP">${ico('tick')}${worth(q)} XP</button>`:q.status==='done'?`<span class="earned">+${worth(q)} XP</span>`:''}${tm}</div>`}
+  const tm=shut?'':timer(q);return`<div class="q ${shut?'closed':''} ${tm?'timed':''}" data-id="${esc(q.id)}">${tok(q.area)}<button class="mid" data-act="edit" aria-label="${T('Edit')} ${esc(q.title)}${shut?'':', '+esc(q.code)}"><b>${esc(q.title)}</b><span class="meta">${shut?'':`<span class="code">${esc(q.code)}</span>`}${shut?`<span>${T(q.status==='failed'?'Failed':'Done')} ${esc(low(nice(key(q.closed))))}</span>`:`<span>${T(TIER[q.tier])}</span>${pips(q.effort)}${q.due?`<span class="${late?'late':''}">${late?esc(T('Since {d}',{d:low(nice(q.due))}))+(q.tier==='long'?'':', −'+Math.round((1-cut(q))*100)+'%'):esc(nice(q.due))}</span>`:''}`}${p?`<span>${T('for {t}',{t:esc(p.title)})}</span>`:''}</span></button>${q.status==='open'?`<button class="done" data-act="done" aria-label="${T('Complete')} ${esc(q.title)}, ${worth(q)} XP">${ico('tick')}${worth(q)} XP</button>`:q.status==='done'?`<span class="earned">+${worth(q)} XP</span>`:''}${tm}</div>`}
 function big(q){if(q.status!=='open')return row(q);const kids=quests().filter(x=>x.parent===q.id&&x.status!=='failed').sort((a,b)=>(a.closed||9e15)-(b.closed||9e15)),dn=kids.filter(k=>k.status==='done'),n=q.due?gap(today(),q.due):null;
-  return`<div class="long" data-id="${esc(q.id)}"><button class="hd" data-act="edit" aria-label="${T('Edit')} ${esc(q.title)}">${tok(q.area)}<span><h3>${esc(q.title)}</h3><span class="meta">${n===null?`<span>${T('No date yet')}</span>`:n>0?`<span>${esc(nice(q.due))}${n>1?', '+T('{n} days to go',{n}):''}</span>`:n===0?`<span>${T('It’s today')}</span>`:`<span>${T('Was {d}. How did it go?',{d:esc(low(nice(q.due)))})}</span>`}</span></span></button>
+  return`<div class="long" data-id="${esc(q.id)}"><button class="hd" data-act="edit" aria-label="${T('Edit')} ${esc(q.title)}">${tok(q.area)}<span><h3>${esc(q.title)}</h3><span class="meta"><span class="code">${esc(q.code)}</span>${n===null?`<span>${T('No date yet')}</span>`:n>0?`<span>${esc(nice(q.due))}${n>1?', '+T('{n} days to go',{n}):''}</span>`:n===0?`<span>${T('It’s today')}</span>`:`<span>${T('Was {d}. How did it go?',{d:esc(low(nice(q.due)))})}</span>`}</span></span></button>
   <div class="trail">${kids.slice(0,24).map(k=>`<i class="${k.status==='done'?'on':''}" style="${col(k.area)}" title="${esc(k.title)}"></i>`).join('')||`<span class="sm">${T('Quests that help with this will line up here.')}</span>`}<b>${worth(q)} XP</b></div>
   ${kids.length?`<p class="sm dim">${T('{a} of {k} done, {x} XP earned preparing',{a:dn.length,k:plural(kids.length,'helping quest'),x:dn.reduce((t,k)=>t+worth(k),0)})}</p>`:''}
   <div class="acts"><button class="btn win" data-act="done">${T('Succeeded')}</button><button class="btn" data-act="fail">${T('Failed')}</button></div></div>`}
@@ -415,7 +420,7 @@ function drawChat(){const m=msgs(),empty=!m.length&&loaded;$('hello').hidden=!em
 const inDays=q=>{const d=q.due;if(!ui.when)return true;if(!d)return false;if(ui.when==='today')return d===today()||ui.late&&d<today()&&q.status==='open';if(ui.when==='day')return d===ui.on;const[a,b]=ui.a&&ui.b&&ui.a>ui.b?[ui.b,ui.a]:[ui.a,ui.b];return(!a||d>=a)&&(!b||d<=b)};
 function drawDue(){const o=quests().filter(q=>q.status==='open'&&q.due),n=o.filter(q=>q.due===today()).length,l=o.filter(q=>q.due<today()).length,w=ui.when,b=(k,t)=>`<button data-w="${k}" aria-pressed="${w===k}">${T(t)}</button>`,d=(k,t)=>`<label>${T(t)}<input type="date" data-d="${k}" value="${esc(ui[k])}"></label>`;
   $('due').innerHTML=`<button class="now" data-w="today" aria-pressed="${w==='today'}"><span>${T('Today')}</span><b>${n?plural(n,'quest'):T('Nothing due')}</b></button>${w==='today'&&l?`<div class="also"><span>${plural(l,'overdue quest')}</span><button data-late="1">${T(ui.late?'Hide':'Show too')}</button></div>`:''}${b('','Any date')}${b('day','Another day')}${b('span','Between two dates')}${w==='day'?`<div class="dates">${d('on','Day')}</div>`:w==='span'?`<div class="dates">${d('a','From')}${d('b','Up to')}</div>`:''}`}
-function drawQuests(){if(!$('due').contains(document.activeElement)||document.activeElement.type!=='date')drawDue();const all=quests(),f=ui.find.toLowerCase(),hit=q=>(!ui.area||q.area===ui.area)&&(!f||q.title.toLowerCase().includes(f))&&inDays(q);
+function drawQuests(){if(!$('due').contains(document.activeElement)||document.activeElement.type!=='date')drawDue();const all=quests(),f=ui.find.toLowerCase(),hit=q=>(!ui.area||q.area===ui.area)&&(!f||q.title.toLowerCase().includes(f)||q.status==='open'&&q.code?.toLowerCase().startsWith(f))&&inDays(q);
   $('areas').innerHTML=`<button class="t" data-a="" aria-pressed="${!ui.area}">${T('All')}</button>`+Object.keys(AREAS).map(a=>`<button data-a="${a}" aria-pressed="${ui.area===a}">${tok(a,'s')}${T(AREAS[a][0])}</button>`).join('');
   const say={short:'Nothing small to do. Type something in the chat.',mid:'Things that take real effort land here, like a run or a chapter summary.',long:'Goals that hang on an event land here, like an exam or a race.'};
   let h='';if(ui.when){const l=all.filter(q=>q.status==='open'&&hit(q)).sort(byDue),days=[...new Set(l.map(q=>q.due))];
@@ -464,14 +469,14 @@ const opts=(l,v)=>l.map(([k,n])=>`<option value="${esc(k)}"${k===v?' selected':'
 $('e-effort').innerHTML=[1,2,3,4,5].map(n=>`<label><input type="radio" name="effort" id="e-f${n}" value="${n}" aria-label="${n}/5">${n}</label>`).join('');
 const E=$('edit').elements,mins=()=>Math.max(0,Math.round(+$('e-th').value||0))*60+Math.max(0,Math.round(+$('e-tm').value||0));
 function sync(){const l=E.tier.value==='long';$('e-xp').textContent=XP[E.tier.value][E.effort.value-1]+' XP';$('e-goalw').hidden=l;$('e-timer').hidden=l;$('e-split').hidden=!mins();$('e-th').setCustomValidity('');$('e-duel').textContent=T(l?'Date of the event':'Do it by')}
-function edit(id,seed){const q=seed||Q(id);if(!q)return;ui.edit=id||'new';$('sheettitle').textContent=T(id?'Edit quest':'New quest');$('e-title').value=q.title;E.tier.value=q.tier;E.effort.value=q.effort;$('e-area').innerHTML=areaOpts(q.area);$('e-due').value=q.due||'';$('e-th').value=q.timer?Math.floor(q.timer.min/60)||'':'';$('e-tm').value=q.timer?q.timer.min%60||'':'';E.split.value=(q.timer?q.timer.split:Duration.keeps(q.title))?'keep':'zero';
+function edit(id,seed){const q=seed||Q(id);if(!q)return;ui.edit=id||'new';$('sheettitle').textContent=T(id?'Edit quest':'New quest')+(id&&q.code&&q.status==='open'?': '+q.code:'');$('e-title').value=q.title;E.tier.value=q.tier;E.effort.value=q.effort;$('e-area').innerHTML=areaOpts(q.area);$('e-due').value=q.due||'';$('e-th').value=q.timer?Math.floor(q.timer.min/60)||'':'';$('e-tm').value=q.timer?q.timer.min%60||'':'';E.split.value=(q.timer?q.timer.split:Duration.keeps(q.title))?'keep':'zero';
   $('e-goal').innerHTML=opts([['',T('No long-term quest')],...quests().filter(x=>x.tier==='long'&&x.id!==id&&(x.status==='open'||x.id===q.parent)).map(x=>[x.id,x.title])],q.parent||'');$('e-skills').value=q.skills.join(', ');$('e-reopen').hidden=!id||q.status==='open';$('e-del').hidden=!id;$('e-save').textContent=T(id?'Save quest':'Add quest');sync();if(!$('sheet').open)$('sheet').showModal()}
 $('edit').addEventListener('change',sync);for(const i of['e-th','e-tm'])$(i).addEventListener('input',()=>$('e-split').hidden=!mins());
 $('edit').addEventListener('submit',e=>{e.preventDefault();const id=ui.edit==='new'?uid():ui.edit,old=S.quests.get(id),title=$('e-title').value.trim(),min=E.tier.value==='long'?0:mins();if(!title)return;
   const cap=Duration.isFast(title)?Duration.MAXFAST:1440;if(min>cap){$('e-th').setCustomValidity(T(cap<1440?'For fasting, the timer goes up to 16 hours.':'A timer goes up to 24 hours.'));$('e-th').reportValidity();return}
   const area=$('e-area').value,tier=E.tier.value,effort=+E.effort.value,names=[...new Set($('e-skills').value.split(',').map(s=>addSkill(s,area)).filter(Boolean))];
   const q={status:'open',created:Date.now(),...old,title,area,tier,effort,due:$('e-due').value||null,parent:tier==='long'?null:$('e-goal').value||null,skills:names,timer:min?{min,split:E.split.value==='keep'}:null};if(!min)q.run=null;
-  if(!old||old.tier!==tier||old.effort!==effort||old.area!==area)q.fixed=Date.now();if(q.status==='done')q.xp=XP[tier][effort-1];
+  if(!old||old.tier!==tier||old.effort!==effort||old.area!==area)q.fixed=Date.now();if(q.status==='done')q.xp=pay(q,key(q.closed));
   put('quests',id,q);if(ui.solo){temp.delete(ui.solo);put('chat',uid(),{role:'ai',text:T('Added with your own estimate.'),cards:[id],at:Date.now()});ui.solo=null}$('sheet').close();beat();render()});
 $('sheet').addEventListener('close',()=>{ui.edit=null;ui.solo=null});$('e-cancel').onclick=()=>$('sheet').close();$('s-cancel').onclick=()=>$('ssheet').close();
 $('e-del').onclick=()=>{const id=ui.edit;$('sheet').close();remove(id)};
@@ -507,17 +512,27 @@ document.querySelector('main').addEventListener('click',e=>{const b=e.target.clo
 /* ---------- first-run picture and examples ---------- */
 function examples(){$('eg').innerHTML=[['home','I want to go to the bookstore and buy stamps'],['education','I want to summarize chapter 2 of Comp Sci 1'],['sports','I want to run a half marathon in May'],[ui.lang==='en'?'work':'creative','I want to get better at programming']].map(([a,t])=>`<button data-t="${esc(T(t))}">${tok(a)}<span>${esc(T(t))}</span></button>`).join('')}
 /* ---------- themes and what is remembered about them ---------- */
-let prefs={},best=1;const owned=new Set,keepPrefs=()=>Store.save('prefs',()=>({...prefs,best,owned:[...owned]}));
-const free=t=>t.price?owned.has(t.id):!t.level||Math.max(best,levelOf(total(),PLAYER))>=t.level,money=n=>new Intl.NumberFormat(LC(),{style:'currency',currency:'EUR'}).format(n);
-function drawThemes(){$('themes').innerHTML=Themes.LIST.map(t=>{const v=Themes.vars(t),f=v.field||'light-dark(#ffb8cb,#5b1439)',ok=free(t),on=(prefs.theme||'board')===t.id,cs=['#2456e6','#0f8f78','#c93fbf','#f08a00','#d92d3a'];
+let prefs={},best=1;const owned=new Set,keepPrefs=()=>Store.save('prefs',()=>({...prefs,best,owned:[...owned],named:[...named]}));
+/* the test phrase in the chat opens every theme for a minute; it is never saved */
+let trial={until:0,theme:null,clock:0};const trying=()=>trial.until>Date.now(),look=()=>trying()&&trial.theme||prefs.theme||'board';
+const mine=t=>t.price?owned.has(t.id):!t.level||Math.max(best,levelOf(total(),PLAYER))>=t.level,free=t=>trying()||mine(t),money=n=>new Intl.NumberFormat(LC(),{style:'currency',currency:'EUR'}).format(n);
+function wear(id,quiet){const t=Themes.by(id);if(!free(t))return false;Themes.apply(t.id);if(mine(t)){trial.theme=null;prefs.theme=t.id;keepPrefs();try{localStorage.setItem('look',t.id)}catch{}}else trial.theme=t.id;return true}
+function tryAll(){trial.until=Date.now()+6e4;clearInterval(trial.clock);trial.clock=setInterval(ticktock,1000);ticktock();if($('menu').open)drawThemes()}
+function ticktock(){const left=trial.until-Date.now(),n=$('themenote');if(left>0){n.hidden=false;n.textContent=T('All themes are unlocked for {n} more seconds.',{n:Math.ceil(left/1000)});return}
+  clearInterval(trial.clock);trial.until=0;const back=trial.theme;trial.theme=null;n.hidden=true;if(Themes.now!==(prefs.theme||'board'))Themes.apply(prefs.theme||'board');if($('menu').open)drawThemes();toast(T('Themes locked again'),T(back?'Your own theme is back.':'The minute is over.'))}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&trial.until)ticktock()});
+/* settings that the chat may change; anything else is ignored */
+function setUp(a){if(a.trial){tryAll();return}if('music'in a){prefs.song=!!a.music;Sound.set({music:prefs.song})}if('fx'in a){prefs.fx=!!a.fx;Sound.set({fx:prefs.fx});if(prefs.fx)Sound.play('tab')}
+  if(a.theme){const was=look();if(wear(a.theme)){Sound.play('tab');toast(T('Theme'),T(Themes.by(a.theme).name),()=>wear(was))}}keepPrefs();if(a.lang)setTimeout(()=>speak(a.lang,true))}
+function drawThemes(){$('themes').innerHTML=Themes.LIST.map(t=>{const v=Themes.vars(t),f=v.field||'light-dark(#ffb8cb,#5b1439)',ok=free(t),on=look()===t.id,cs=['#2456e6','#0f8f78','#c93fbf','#f08a00','#d92d3a'];
     return`<button type="button" data-th="${t.id}" aria-pressed="${on}" class="${t.scene?'wide':''}">${t.scene?`<span class="pv" style="background-image:${esc(Scenes.pic(t.id,Themes.night(t),'0 0 400 140'))}"></span>`:`<span class="pv" style="background:${v.field?f:'#ffb8cb'}">${cs.map(c=>`<i style="background:${c};border-radius:${t.shape.map(x=>x*2+'%').join(' ')}"></i>`).join('')}<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 1a5.500 5.500 0 0 1 3.500 9.700C14 16 15 19 18.500 22v4.500h-17V22C5 19 6 16 6.500 10.700A5.500 5.500 0 0 1 10 1z" fill="${v.pawn||'#1f45e0'}" stroke="#0004"/></svg></span>`}<span class="nm" style="font-family:${(t.font||'inherit').replace(/"/g,"'")}">${esc(T(t.name))}</span><span class="st">${ok?'':ico('lock')}${on?T('In use'):ok?(t.level||t.price?T('Unlocked'):T('Free')):t.price?money(t.price):T('Level {n}',{n:t.level})}</span></button>`}).join('')}
 $('themes').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;const t=Themes.by(b.dataset.th),n=$('themenote'),x=$('menu').scrollTop;Themes.apply(t.id);Sound.play('tab');
-  if(free(t)){prefs.theme=t.id;keepPrefs();try{localStorage.setItem('look',t.id)}catch{}n.hidden=true}else{n.hidden=false;n.textContent=t.price?T(window.Native?.buy?'This is a preview.':'This is a preview. You will be able to buy {t} for {p} in the Android app, through Google Play.',{t:T(t.name),p:money(t.price)}):T('This is a preview. You get {t} at level {n}. You are at level {l}.',{t:T(t.name),n:t.level,l:levelOf(total(),PLAYER)});if(t.price&&window.Native?.buy)Native.buy(t.id)}
+  if(wear(t.id)){if(!trying())n.hidden=true}else{n.hidden=false;n.textContent=t.price?T(window.Native?.buy?'This is a preview.':'This is a preview. You will be able to buy {t} for {p} in the Android app, through Google Play.',{t:T(t.name),p:money(t.price)}):T('This is a preview. You get {t} at level {n}. You are at level {l}.',{t:T(t.name),n:t.level,l:levelOf(total(),PLAYER)});if(t.price&&window.Native?.buy)Native.buy(t.id)}
   drawThemes();$('menu').scrollTop=x;if(!n.hidden)n.scrollIntoView({block:'nearest'});$('themes').querySelector(`[data-th="${t.id}"]`).focus({preventScroll:true})};
-$('menu').addEventListener('close',()=>{const mine=prefs.theme||'board';if(Themes.now!==mine)Themes.apply(mine)});
+$('menu').addEventListener('close',()=>{if(Themes.now!==look())Themes.apply(look())});
 /* Google Play calls this once buying is connected: the full list of paid themes this person owns */
-window.lifeOwned=ids=>{owned.clear();for(const i of ids)owned.add(i);keepPrefs();if($('menu').open){drawThemes();const t=Themes.by(Themes.now);if(t.price&&free(t)){prefs.theme=t.id;keepPrefs();$('themenote').hidden=true;drawThemes()}}};
-function speak(l,keep){ui.lang=Lang[l]?l:'en';Screens.use(ui.lang);examples();if(keep){prefs.lang=ui.lang;keepPrefs()}if($('menu').open){drawThemes();$('themenote').hidden=true}if(loaded){render();if($('install').hidden||installed)Brain.start(ui.lang).then(()=>{if(document.querySelector('.think'))render()}).catch(e=>console.error(e))}}
+window.lifeOwned=ids=>{owned.clear();for(const i of ids)owned.add(i);keepPrefs();if($('menu').open){drawThemes();const t=Themes.by(Themes.now);if(t.price&&mine(t)){prefs.theme=t.id;keepPrefs();$('themenote').hidden=true;drawThemes()}}};
+function speak(l,keep){ui.lang=Lang[l]?l:'en';Screens.use(ui.lang);examples();if(keep){prefs.lang=ui.lang;keepPrefs()}if($('menu').open){drawThemes();$('themenote').hidden=!trying()}if(loaded){render();if($('install').hidden||installed)Brain.start(ui.lang).then(()=>{if(document.querySelector('.think'))render()}).catch(e=>console.error(e))}}
 $('m-lang').onchange=e=>speak(e.target.value,true);
 $('eg').onclick=e=>{const b=e.target.closest('button');if(b){$('draft').value=b.dataset.t;$('draft').focus()}};
 const ROUTE=$('route').getAttribute('d'),air=(id,h)=>id==='isles'?'':Array.from({length:h>120?14:8},(_,i)=>`<i style="left:${(i*37+9)%100}%;--c:${Scenes.bits(id)[i%3]};--t:${id==='keep'?4+i%4:8+i%5*1.700}s;--d:${-i*1.900}s;--x:${id==='keep'?8-i%3*8:26+i%3*12}px;--y:${id==='keep'?-h:h}px"></i>`).join('');
@@ -537,11 +552,13 @@ if(!CSS.supports('field-sizing','content')){const d=$('draft'),size=()=>{d.style
 /* ---------- start ---------- */
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInterval(pulse);pulse=null}else{beat();render()}});
 const pack=()=>({app:'life-quests',version:1,saved:new Date().toISOString(),...Object.fromEntries(Object.keys(S).map(c=>[c,Object.fromEntries(S[c])]))});
-const fill=d=>{for(const c in S){S[c]=new Map(Object.entries(d[c]&&typeof d[c]==='object'?d[c]:{}).filter(([,v])=>v&&typeof v==='object'));save(c)}temp.clear();beat();syncAlarms();render()};
+/* quests from before there were names, or from a backup */
+function nameAll(){let n=0;for(const q of S.quests.values())if(q.code)named.add(q.code);for(const[id,q]of S.quests)if(!q.code&&(q.status||'open')==='open'){const x={...q};christen(x);S.quests.set(id,x);n++}if(n)save('quests');keepPrefs()}
+const fill=d=>{for(const c in S){S[c]=new Map(Object.entries(d[c]&&typeof d[c]==='object'?d[c]:{}).filter(([,v])=>v&&typeof v==='object'));save(c)}nameAll();temp.clear();beat();syncAlarms();render()};
 function restore(text){let d;try{d=JSON.parse(text)}catch{}if(d?.app!=='life-quests'||!d.quests){toast(T('Not restored'),T("That file isn't a Life quests backup."));return}const old=pack();fill(d);toast(T('Restored'),plural(S.quests.size,'quest'),()=>fill(old))}
 window.lifeImport=restore;window.lifeSaved=ok=>toast(T(ok?'Saved':'Not saved'),T(ok?'Your backup file is ready.':'The backup file could not be written.'));
 window.lifeBack=()=>{if(TK.is){cancelTalk(true);return true}const d=document.querySelector('dialog[open]');if(d){d.close();return true}if(ui.tab!=='chat'){go('chat');return true}return false};
-$('more').onclick=()=>{$('m-wipe').textContent=T('Delete everything');delete $('m-wipe').dataset.sure;$('m-lang').value=ui.lang;$('m-music').checked=!!prefs.song;$('m-fx').checked=prefs.fx!==false;$('themenote').hidden=true;drawThemes();$('menu').showModal();$('menu').scrollTop=0};
+$('more').onclick=()=>{$('m-wipe').textContent=T('Delete everything');delete $('m-wipe').dataset.sure;$('m-lang').value=ui.lang;$('m-music').checked=!!prefs.song;$('m-fx').checked=prefs.fx!==false;$('themenote').hidden=!trying();drawThemes();$('menu').showModal();$('menu').scrollTop=0};
 $('menu').addEventListener('click',e=>{if(e.target===$('menu'))$('menu').close()});
 for(const k of['music','fx'])$('m-'+k).onchange=e=>{const v=e.target.checked;prefs[k==='music'?'song':k]=v;keepPrefs();Sound.set({[k]:v});if(k==='fx'&&prefs.fx)Sound.play('tab')};
 $('m-quiet').hidden=!window.Native?.quiet;
@@ -550,7 +567,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('button,label.s
 
 /* ---------- hold to talk: let go to send, swipe left to cancel. The phone's own speech service listens; it stops at every silence, so it is started again as long as you hold ---------- */
 const WebEar=window.SpeechRecognition||window.webkitSpeechRecognition,HARD={'not-allowed':'denied','audio-capture':'denied','service-not-allowed':'none','language-not-supported':'none',network:'net'};let tell=()=>{};
-const ear=window.Native?.earStart?{start:()=>Native.earStart(LC()),stop:()=>Native.earStop(),cancel:()=>Native.earCancel()}:WebEar?{r:null,
+const ear=window.Native?.earStart?{start:()=>Native.earStart(LC(),quests().filter(q=>q.status==='open').map(q=>q.code).join(',')),stop:()=>Native.earStop(),cancel:()=>Native.earCancel()}:WebEar?{r:null,
   start(){const r=this.r=new WebEar;let got='',bad='';r.lang=LC();r.interimResults=true;r.continuous=false;r.onresult=e=>{if(this.r!==r)return;got=[...e.results].map(x=>x[0].transcript).join(' ');tell('part',got)};r.onerror=e=>bad=HARD[e.error]||'';r.onend=()=>{if(this.r!==r)return;this.r=null;if(bad)tell('error',bad);else{if(got)tell('final',got);tell('end')}};r.start()},
   stop(){this.r?this.r.stop():tell('end')},cancel(){const r=this.r;this.r=null;try{r?.abort()}catch{}}}:null;
 const canTalk=ear&&!(ios&&installed),glue=(a,b)=>(a+' '+b).replace(/\s+/g,' ').trim(),TK={is:'',said:'',live:'',x:0,at:0,born:0,quick:0,timer:0};
@@ -584,7 +601,7 @@ if(window.Native?.copyReport){$('m-report').hidden=false;$('m-report').onclick=(
 $('m-in').onclick=()=>{$('menu').close();if(!Store.importFile())$('file').click()};
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)restore(await f.text())};
 $('m-wipe').onclick=e=>{if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent=T('Tap again to delete it all');return}const old=pack();$('menu').close();fill({});toast(T('Deleted'),T('All quests, skills and chat'),()=>fill(old))};
-(async()=>{const pref=(await Store.load('prefs')).data;Sound.set({music:pref?.song===true,fx:pref?.fx!==false});prefs={song:pref?.song===true,fx:pref?.fx!==false,lang:pref?.lang,theme:Themes.LIST.some(t=>t.id===pref?.theme)?pref.theme:'board'};best=+pref?.best||1;for(const i of pref?.owned||[])owned.add(i);Themes.apply(prefs.theme);const tongue=(navigator.languages||[navigator.language]).map(x=>String(x).slice(0,2)).find(x=>Lang[x]);speak(pref?.lang||tongue||'en');let bad=false;for(const c in S){const r=await Store.load(c);if(r.bad)bad=true;S[c]=new Map(Object.entries(r.data||{}))}loaded=true;best=Math.max(best,levelOf(total(),PLAYER));ready();go('chat');syncAlarms();try{window.Native?.ready?.()}catch{}if(bad)note(T("Some saved data couldn't be read. If you have a backup file, restore it from the menu at the top."));
+(async()=>{const pref=(await Store.load('prefs')).data;Sound.set({music:pref?.song===true,fx:pref?.fx!==false});prefs={song:pref?.song===true,fx:pref?.fx!==false,lang:pref?.lang,theme:Themes.LIST.some(t=>t.id===pref?.theme)?pref.theme:'board'};best=+pref?.best||1;for(const i of pref?.owned||[])owned.add(i);for(const n of pref?.named||[])named.add(n);Themes.apply(prefs.theme);speak(pref?.lang||'en');let bad=false;for(const c in S){const r=await Store.load(c);if(r.bad)bad=true;S[c]=new Map(Object.entries(r.data||{}))}loaded=true;nameAll();best=Math.max(best,levelOf(total(),PLAYER));ready();go('chat');syncAlarms();try{window.Native?.ready?.()}catch{}if(bad)note(T("Some saved data couldn't be read. If you have a backup file, restore it from the menu at the top."));
   /* the offline copy downloads first, so the model is fetched once and not twice */
   if('serviceWorker'in navigator&&!window.Native&&isSecureContext)Brain.gate=(async()=>{const reg=await navigator.serviceWorker.register('sw.js');if(navigator.serviceWorker.controller)return;const w=reg.installing;await Promise.race([new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true})),new Promise(r=>w?.addEventListener('statechange',()=>w.state==='redundant'&&r()))])})().catch(e=>console.warn(e));
   if($('install').hidden)setTimeout(()=>Brain.start(ui.lang).then(()=>{if(document.querySelector('.think'))render()}).catch(e=>console.error(e)),400)})();

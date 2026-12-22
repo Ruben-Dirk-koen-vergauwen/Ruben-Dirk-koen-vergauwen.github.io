@@ -132,12 +132,12 @@
   async function carry(e, qs, c, l) {
     const S = E.SAY[l], Y = P.say, T = c.today, res = { said: [], actions: [], show: qs.map(q => q.id), o: {}, done: true }, label = k => P.label(k, T);
     if (e.op === 'remove') { for (const q of qs) res.actions.push({ do: 'remove', id: q.id }); res.said.push(qs.length > 1 ? S.removedN(qs.length) : Y.removed); res.show = []; return res; }
-    if (e.op === 'finish') { for (const q of qs) res.actions.push({ do: 'finish', id: q.id, on: T }); res.said.push(Y.marked); return res; }
+    if (e.op === 'finish') { for (const q of qs) res.actions.push({ do: 'finish', id: q.id, on: e.on || T }); res.said.push(Y.marked); return res; }
     if (e.op === 'fail') { for (const q of qs) res.actions.push({ do: 'fail', id: q.id }); res.said.push(Y.failed(qs[0].title)); return res; }
     if (e.op === 'reopen') { for (const q of qs) res.actions.push({ do: 'reopen', id: q.id }); res.said.push(S.reopened); return res; }
     if (e.op === 'ask') { res.said.push(S.what); return res; }
     const h = e.ch, news = new Set; let goal;
-    if (h.goal) { const near = (await closest(h.goal, c.open.filter(q => q.tier === 'long' && !qs.includes(q))))[0]; if (!near || near.s < .4) { res.said.push(S.noGoalFound); return res; } goal = near.q; }
+    if (h.goal) { const n = [c.open.find(q => q.tier === 'long' && q.code && same(q.code, h.goal))].filter(Boolean).map(q => ({ q, s: 1 }))[0], near = n || (await closest(h.goal, c.open.filter(q => q.tier === 'long' && !qs.includes(q))))[0]; if (!near || near.s < .4) { res.said.push(S.noGoalFound); return res; } goal = near.q; }
     for (const q of qs) {
       const p = {}, tier = h.tier || q.tier; if (h.tier && h.tier !== q.tier) { p.tier = h.tier; } if (h.tier) news.add(S.tier(h.tier));
       if ('due' in h) { p.due = h.due; news.add(h.due ? S.due(label(h.due)) : S.noDue); }
@@ -167,14 +167,16 @@
       if (!e || e.to.ref === 'name' || l === 'nl') { const m = part.match(D.R('^(.+?)[,.]?\\s+(?:' + E.and(l) + ')\\s+(.+)$')), e2 = m && P.isVerb(m[1]) && !E.parse(m[1], l, P, c.today) && E.parse(m[2], l, P, c.today); if (e2 && e2.to.firm && e2.op !== 'ask') { rest.push(m[1]); e = e2; } }
       if (!e) { rest.push(part); continue; }
       const pool = e.op === 'reopen' ? c.closed || [] : live, newest = pool.slice().sort((a, b) => (e.op === 'reopen' ? b.closed - a.closed : b.created - a.created))[0], prev = e.op === 'reopen' ? (c.last.map(i => pool.find(q => q.id === i)).filter(Boolean)) : last, r = e.to.ref;
-      if (r === 'every') { if (e.op === 'remove') return { ...res, said: [E.SAY[l].every], done: true }; rest.push(part); continue; }
-      if (r === 'here') { if (!prev.length || !said) { rest.push(part); continue; } qs = [prev[prev.length - 1]]; }
+      if (r === 'code') { const q = pool.find(q => q.code === e.to.code) ; if (!q) return { ...res, said: [...res.said, E.SAY[l].noFind], done: true }; qs = [q]; }
+      else if (r === 'every') { if (e.op === 'remove') return { ...res, said: [E.SAY[l].every], done: true }; rest.push(part); continue; }
+      if (r === 'code') { /* found above */ }
+      else if (r === 'here') { if (!prev.length || !said) { rest.push(part); continue; } qs = [prev[prev.length - 1]]; }
       else if (r === 'all') qs = prev.length ? prev : newest ? [newest] : [];
       else if (r === 'nth') qs = prev[e.to.n] ? [prev[e.to.n]] : [];
       else if (r === 'name') {
         const near = (await closest(e.to.name, pool)).map(x => ({ ...x, s: x.s + (within(e.to.name, x.q.title) ? .25 : 0) })).sort((a, b) => b.s - a.s), min = e.strict ? .7 : e.op === 'remove' || e.loose && !e.ch?.due ? .62 : .57, ok = near.filter(x => x.s > min);
         if (ok.length > 1 && ok[0].s - ok[1].s < .05 && !same(ok[0].q.title, e.to.name)) { const show = ok.slice(0, 4).map(x => x.q.id); return { ...res, said: [...res.said, P.say.which], show, o: { ask: { edit: { op: e.op, ch: e.ch }, ids: show } }, done: true }; }
-        qs = ok.length ? [ok[0].q] : null; if (!qs) { if (e.to.firm || e.sure) return { ...res, said: [...res.said, E.SAY[l].noFind], done: true }; rest.push(part); continue; }
+        qs = ok.length ? [ok[0].q] : null; if (!qs) { const n = g.Names.hear(e.to.name, pool.map(q => q.code).filter(Boolean)); if (n) qs = [pool.find(q => q.code === n)]; } if (!qs) { if (e.to.firm || e.sure) return { ...res, said: [...res.said, E.SAY[l].noFind], done: true }; rest.push(part); continue; }
       } else { const m = r === 'it' || r === 'last' || r === 'none' ? prev[prev.length - 1] || newest : null; if (!m && !e.to.firm) { rest.push(part); continue; } qs = m ? [m] : []; }
       if (!qs.length) return { ...res, said: [...res.said, live.length ? E.SAY[l].noFind : E.SAY[l].none], done: true };
       const got = await carry(e, qs, c, l); hits++; res.said.push(...got.said); res.actions.push(...got.actions); res.show.push(...got.show); Object.assign(res.o, got.o); last = e.op === 'remove' ? [] : qs; for (const a of got.actions) if (a.do === 'change') Object.assign(live.find(q => q.id === a.id) || {}, a); else if (a.do === 'remove') live.splice(live.findIndex(q => q.id === a.id), 1);
@@ -189,11 +191,13 @@
     if (hits(CRISIS, text)) return out(Y.crisis, { calm: true });
     if (hits(HARM, text)) return out(Y.harm, { calm: true });
     if (hits(UNSAFE, text) && !FAITH.test(text)) return out(Y.unsafe, { calm: true });
+    /* settings come first: they need no model, so they answer at once */
+    const tongue = P.locale.slice(0, 2), wish = g.Setup.parse(text, tongue, c.themes); if (wish) { const [reply, actions] = g.Setup.answer(wish, c, tongue); return out(reply, { actions, calm: true }); }
     await start(P.locale.slice(0, 2)); M = P.model; text = P.begin(text).trim(); const T = now = c.today, open = c.open, longs = open.filter(q => q.tier === 'long'), low = text.toLowerCase(), byId = id => open.find(q => q.id === id);
 
     /* "which one do you mean?" after a change */
-    const code = P.locale.slice(0, 2); let early = null;
-    if (c.ask?.edit) { const ids = c.ask.ids.map(i => open.find(q => q.id === i) || (c.closed || []).find(q => q.id === i)).filter(Boolean), t = E.pick(text, code); let q = t.ref === 'nth' ? ids[t.n] : null; if (!q && t.ref === 'name') { const l = await closest(t.name, ids); if (l[0]?.s > .5) q = l[0].q; } if (!q && t.ref === 'all') return finish(await carry(c.ask.edit, ids, c, code)); if (q) return finish(await carry(c.ask.edit, [q], c, code)); }
+    const code = P.locale.slice(0, 2); let early = null; E.use([...c.open, ...(c.closed || [])].map(q => q.code).filter(Boolean));
+    if (c.ask?.edit) { const ids = c.ask.ids.map(i => open.find(q => q.id === i) || (c.closed || []).find(q => q.id === i)).filter(Boolean), t = E.pick(text, code); let q = t.ref === 'nth' ? ids[t.n] : null; if (!q && t.ref === 'name') { const l = await closest(t.name, ids); if (l[0]?.s > .5) q = l[0].q; } if (!q && t.ref === 'code') q = ids.find(x => x.code === t.code); if (!q && t.ref === 'all') return finish(await carry(c.ask.edit, ids, c, code)); if (q) return finish(await carry(c.ask.edit, [q], c, code)); }
     /* answering "When is it?" */
     if (c.ask) { const w = P.when(text, T), rest = w.rest.toLowerCase().replace(/[.,!?]/g, '').trim(), q = byId(c.ask.id), bare = P.bareDay(text);
       if (q && c.ask.month != null && bare) { const y = +T.slice(0, 4); let k = D.real(y, c.ask.month, +bare); if (k && k < T) k = D.real(y + 1, c.ask.month, +bare); if (k) return out(Y.set(label(k, T)), { actions: [{ do: 'change', id: q.id, due: k }] }); }
@@ -202,6 +206,7 @@
     early = await edits(text, c, code); if (early?.done) return finish(early); if (early) text = early.rest;
     if (P.thanks.test(low)) return out(Y.thanks); if (P.hi.test(low)) return out(Y.hi); if (P.ok.test(low)) return out(Y.ok);
     /* "start studying", "pause the timer" */
+    { const q = open.find(q => q.code && D.R('\\b' + q.code + '\\b').test(text)); if (q && CMD.test(text)) text = text.replace(D.R('\\b' + q.code + '\\b'), () => U.core(q.title)); }
     let auto = false; const cmd = text.match(CMD); if (cmd) { const go = !!cmd[1], obj = (cmd[1] ? cmd[2] : cmd[4] ?? '').replace(TIMER, '').replace(/[.!]+$/, '').trim(), named = TIMER.test(cmd[1] ? cmd[2] : cmd[4] ?? ''), timed = open.filter(q => q.timer), on = timed.filter(q => q.run?.at);
       if (!cmd[3] || !/^(?:stop|arr)/i.test(cmd[3]) || !obj || named) {
         let l = obj ? (await closest(U.core(obj), timed.map(q => ({ ...q, title: U.core(q.title) })))).filter(x => x.s > .6).map(x => byId(x.q.id)).slice(0, 1) : go ? timed.filter(q => !q.run?.at && c.last.includes(q.id)) : on; if (!l.length && !obj && go) l = timed.filter(q => !q.run?.at && q.run?.ms); if (!l.length && !obj && go) l = timed.filter(q => !q.run?.at);

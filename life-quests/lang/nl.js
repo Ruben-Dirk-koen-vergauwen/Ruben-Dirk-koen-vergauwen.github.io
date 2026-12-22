@@ -3,10 +3,15 @@
   const { K, D, add, reader, R } = g.Days;
   const MON = 'januari februari maart april mei juni juli augustus september oktober november december'.split(' '), DAY = 'zondag maandag dinsdag woensdag donderdag vrijdag zaterdag'.split(' '), NUM = { een: 1, één: 1, twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6, zeven: 7, acht: 8, negen: 9, tien: 10, paar: 3 };
   const n = x => NUM[x.toLowerCase()] || +x, U = { dag: 'd', dagen: 'd', week: 'w', weken: 'w', maand: 'm', maanden: 'm', jaar: 'y' }, part = '(?:(?:och?tend|middag|namiddag|avond|voormiddag|nacht|morgen))?', nums = '(een|één|twee|drie|vier|vijf|zes|zeven|acht|negen|tien|\\d{1,3})';
+  const C = g.Days.COUNT.nl, cnt = '(?:ongeveer |precies |nog |de komende |een dag of )?(' + C.re + ')', unit = '\\s+(dag(?:en)?|week|weken|maand(?:en)?|jaar)', far = (h, k, x, u) => g.Days.later(k, x, U[u.toLowerCase()]);
+  const from = (h, a, b, c) => a ? h.today : b ? h.add(/^over/i.test(b) ? 2 : 1) : h.add((DAY.indexOf(c.toLowerCase()) - D(h.today).getDay() + 7) % 7 || 7);
   const when = reader({
     months: ['januari|jan', 'februari|feb', 'maart|mrt', 'april|apr', 'mei', 'juni|jun', 'juli|jul', 'augustus|aug', 'september|sept|sep', 'oktober|okt', 'november|nov', 'december|dec'],
     pre: '(?:(?:op|tegen|voor|vóór|van|vanaf|tot)\\s+)?(?:de\\s+)?', first: '(?:e|ste|de)?', only: '(?:in|tegen|voor|begin|eind|einde)',
     rel: [
+      [R('\\b(?:over |binnen |tegen )?' + cnt + unit + ' (?:vanaf|na|te rekenen vanaf) (?:(nu|vandaag)|(overmorgen|morgen)|(?:komende |volgende )?(' + DAY.join('|') + '))\\b'), (m, h) => h.past ? null : far(h, from(h, m[3], m[4], m[5]), C.num(m[1]), m[2])],
+      [R('\\b(?:(vandaag)|(overmorgen|morgen)|(' + DAY.join('|') + ')) over ' + cnt + unit + '\\b'), (m, h) => h.past ? null : far(h, from(h, m[1], m[2], m[3]), C.num(m[4]), m[5])],
+      [R('\\b(?:over|binnen|na)(?: de| een dag of)? ' + cnt + '(?: tal)?' + unit + '(?: tijd)?\\b(?! geleden)'), (m, h) => h.past ? null : far(h, h.today, C.num(m[1]), m[2])], [R('\\b(?:over|binnen) anderhalve (week|maand)\\b'), (m, h) => h.add(m[1] === 'week' ? 11 : 45)], [R('\\b(?:over|binnen) (?:een )?half jaar\\b'), (m, h) => h.shift('m', 6)],
       [R('\\b(?:tegen |voor )?overmorgen\\b'), (m, h) => h.add(2)], [R('\\beergisteren\\b'), (m, h) => h.add(-2)], [R('\\bgisteren ?' + part + '\\b'), (m, h) => h.add(-1)], [R('\\b(?:tegen |voor |tot )?morgen(?:(?:och?tend|middag|namiddag|avond|voormiddag|vroeg|nacht)| (?:vroeg|ochtend|middag|namiddag|avond|voormiddag))?\\b'), (m, h) => h.add(1)],
       [R("\\b(?:tegen |voor )?(?:vandaag|vanavond|vanmiddag|vannamiddag|vanochtend|vanmorgen|vannacht|deze (?:ochtend|middag|namiddag|avond|morgen|voormiddag))\\b"), (m, h) => h.today],
       [R('\\b(?:over|binnen)(?: de)? ' + nums + '(?: tal)? (dagen|dag|weken|week|maanden|maand|jaar)\\b'), (m, h) => h.shift(U[m[2].toLowerCase()], n(m[1]))], [R('\\b' + nums + ' (dagen|dag|weken|week) geleden\\b'), (m, h) => h.shift(U[m[2].toLowerCase()], -n(m[1]))],

@@ -7,7 +7,7 @@ window.Edit = (() => {
     nl: { education: 'studie|school|onderwijs|studies', health: 'gezondheid|gezond', sports: 'sport|sporten|fitness', friends: 'vrienden|sociaal|familie', creative: 'creatief|creativiteit|kunst', home: 'thuis|huis|huishouden', work: 'werk|job', leisure: 'vrije tijd|ontspanning|plezier' },
     fr: { education: 'études|école|étude|éducation', health: 'santé', sports: 'sports?|fitness', friends: 'amis?|social|famille', creative: 'créatif|créative|créativité|art', home: 'maison|ménage|chez moi', work: 'travail|boulot|job', leisure: 'loisirs?|détente|temps libre' }
   };
-  const NUM = { en: 'a|an|one|two|three|four|five|six|seven|\\d{1,2}', nl: 'een|één|twee|drie|vier|vijf|zes|zeven|\\d{1,2}', fr: 'un|une|deux|trois|quatre|cinq|six|sept|\\d{1,2}' }, VAL = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, een: 1, één: 1, twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6, zeven: 7, un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, sept: 7 };
+  const CN = Days.COUNT, NUM = { en: CN.en.re, nl: CN.nl.re, fr: CN.fr.re }, OLD = { en: 'a|an|one|two|three|four|five|six|seven|\\d{1,2}', nl: 'een|één|twee|drie|vier|vijf|zes|zeven|\\d{1,2}', fr: 'un|une|deux|trois|quatre|cinq|six|sept|\\d{1,2}' }, VAL = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, een: 1, één: 1, twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6, zeven: 7, un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, sept: 7 };
   const Q = '(?:quests?|quêtes?|tasks?|taak|taken|tâches?|opdracht(?:en)?|goals?|doel(?:en)?|objectifs?|to-?dos?|items?|kwest|queeste|quette)';
   const W = {
     en: {
@@ -49,19 +49,21 @@ window.Edit = (() => {
     x.kinds = ['short', 'mid', 'long'].map(k => [k, R('\\b(?:' + quest(w[k]) + ')\\b'), ref(w[k])]); x.easy = w.easy.map((s, i) => [i + 1, ref(s)]).reverse(); x.around = v => R('(?:\\b(?:an?|een|une|the|de|la)\\s+)?(?:' + (l === 'fr' ? Q + '\\s+(?:à |de )?' : '') + ')?' + v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:[- ]?' + Q + ')?'); x.areaQ = R(l === 'fr' ? '\\bune ' + Q + ' (?:de |d\'|du )?(' + Object.values(AREA[l]).join('|') + ')\\b' : '\\b(?:an?|een)\\s+(' + Object.values(AREA[l]).join('|') + ')[- ]?' + Q + '\\b'); x.areas = Object.entries(AREA[l]).map(([a, s]) => [a, ref(s)]);
     x.art = R('^(?:' + w.art + ")(?:\\s+|(?<=')|$)"); x.tailArt = R('\\s+(?:' + w.art + (w.tail ? '|' + w.tail : '') + ')$'); x.tailOf = R('\\s+(?:' + (w.tail || '-') + ')$'); x.to = R('(?:' + w.to.split('|').map(s => s.trim()).join('|') + ")(?=\\s|$|(?<='))", 'giu'); x.lead = R('^(?:' + w.to.split('|').map(s => s.trim()).join('|') + ")(?:\\s+|(?<='))"); x.tailTo = R('\\s+(?:' + w.to.split('|').map(s => s.trim()).filter(s => !/^(?:la|à la)$/.test(s)).join('|') + ')$'); x.cop = R("^(.{1,40}?)" + w.cop + "\\s+(.+)$"); x.fix = R('^' + w.fix); x.done = ref(w.done); x.of = {}; for (const k of ['due', 'effort', 'tier', 'area', 'timer', 'xp']) x.of[k] = R({ en: '(?:\\b(?:the|its|a|an|that) )?\\b' + w[k] + '\\b(?: (?:of|for|on|from|in)\\b(?! \\d))?', nl: '(?:\\b(?:de|het|een|zijn) )?\\b' + w[k] + '\\b(?: (?:van|voor|bij)\\b(?! \\d))?', fr: "(?:\\b(?:le|la|les|un|une|sa|son) |\\bl')?" + w[k] + "(?![\\p{L}])(?: (?:de|du|pour)\\b(?! \\d)| d'(?!\\d))?" }[l]); x.undone = ref(w.undone); x.failed = ref(w.failed);
   }
+  let codes = []; /* the names of the quests, set before each message */
+  const code = s => { const q = s.toLowerCase().replace(/'s$/, ''); return codes.find(c => c.toLowerCase() === q); }, inside = t => codes.find(c => R('\\b' + c + '\\b').test(t));
   const clean = s => s.replace(/\s+/g, ' ').replace(/^[\s,.;:!?"“”-]+|[\s,.;:!?"“”-]+$/g, '').trim();
   const bare = (x, s) => { let p; s = clean(s); do { p = s; s = clean(s.replace(x.art, '')); s = clean(s.replace(x.tailArt, '')); } while (s !== p); return s; };
   /* which quest: a pointer ("the previous one"), or words from its title */
   function target(x, s) {
-    s = clean(s); let p; for (; ;) { if (!s) return { ref: 'none' }; if (x.every.test(s)) return { ref: 'every' }; if (x.all.test(s)) return { ref: 'all', firm: true }; if (x.prev.test(s)) return { ref: 'last', firm: true }; if (x.it.test(s)) return { ref: 'it', firm: true }; const n = x.nth.findIndex(r => r.test(s)); if (n >= 0) return { ref: 'nth', n, firm: true }; p = s; s = clean(s.replace(x.lead, '')); if (s === p) s = clean(s.replace(x.tailOf, '').replace(x.tailTo, '')); if (s === p) s = clean(s.replace(R("^(?:of|from|for|van|bij|du|pour|de(?= (?:la|l'|ma|cette))|d'(?=une?\\b))\\s+"), '')); if (s === p) { const q = clean(s.replace(x.art, '')); if (q !== s && x.lead.test(q + ' ')) s = q; } if (s === p) { let q = s, o; do { o = q; q = clean(q.replace(x.tailArt, '')); } while (q !== o); if (x.prev.test(q) || x.it.test(q) || x.all.test(q)) s = q; } if (s === p) break; }
-    const said = x.quest.test(s), name = bare(x, s.replace(x.quests, ' ')); return name ? { ref: 'name', name, firm: said } : { ref: said ? 'last' : 'none', firm: said };
+    s = clean(s); let p; for (; ;) { if (!s) return { ref: 'none' }; const c = code(s); if (c) return { ref: 'code', code: c, firm: true }; if (x.every.test(s)) return { ref: 'every' }; if (x.all.test(s)) return { ref: 'all', firm: true }; if (x.prev.test(s)) return { ref: 'last', firm: true }; if (x.it.test(s)) return { ref: 'it', firm: true }; const n = x.nth.findIndex(r => r.test(s)); if (n >= 0) return { ref: 'nth', n, firm: true }; p = s; s = clean(s.replace(x.lead, '')); if (s === p) s = clean(s.replace(x.tailOf, '').replace(x.tailTo, '')); if (s === p) s = clean(s.replace(R("^(?:of|from|for|van|bij|du|pour|de(?= (?:la|l'|ma|cette))|d'(?=une?\\b))\\s+"), '')); if (s === p) { const q = clean(s.replace(x.art, '')); if (q !== s && x.lead.test(q + ' ')) s = q; } if (s === p) { let q = s, o; do { o = q; q = clean(q.replace(x.tailArt, '')); } while (q !== o); if (x.prev.test(q) || x.it.test(q) || x.all.test(q)) s = q; } if (s === p) break; }
+    const said = x.quest.test(s), name = bare(x, s.replace(x.quests, ' ')); if (code(name)) return { ref: 'code', code: code(name), firm: true }; return name ? { ref: 'name', name, firm: said } : { ref: said ? 'last' : 'none', firm: said };
   }
   /* what is said about the quest. s: the value part. Everything understood is taken out, so what is left can be judged. */
   function values(x, l, s, P, today, f) {
     const ch = {}; let r = ' ' + s + ' ', m; const cut = re => { const m = r.match(re); if (m) r = r.replace(m[0], ' '); return m; };
     if (cut(x.none('due'))) ch.due = null; if (cut(x.none('timer'))) ch.timer = null; if (cut(x.none('skill'))) ch.skills = [];
     if (cut(x.whole)) ch.split = false; else if (cut(x.split)) ch.split = true;
-    if (!('due' in ch) && !f.timer && (m = r.match(x.shift)) && (m[6] || m[7] || (m[1] || f.soft) && f.move)) { const n = (VAL[m[2].toLowerCase()] || +m[2]) * (m[7] || f.early ? -1 : 1); ch.shift = [m[3] ? 'd' : m[4] ? 'w' : 'm', n]; r = r.replace(m[0], ' '); }
+    if (!('due' in ch) && !f.timer && (m = r.match(x.shift)) && !R("^\\s*(?:from|vanaf|na|à partir|après)\\b").test(r.slice(m.index + m[0].length)) && !R("\\b(?:in|within|over|binnen|dans|d'ici)\\s*$").test(r.slice(0, m.index)) && (m[6] || m[7] || (m[1] || f.soft) && f.move)) { const n = CN[l].num(m[2]) * (m[7] || f.early ? -1 : 1); ch.shift = [m[3] ? 'd' : m[4] ? 'w' : 'm', n]; r = r.replace(m[0], ' '); }
     if (f.timer || !f.due) { const left = clean(r), min = U.find(left, true); if (min && (f.timer || !bare(x, U.core(left + ' ')).replace(/^\d+$/, '') || bare(x, U.core(left)) === bare(x, left) && /^\S*\d*\s?\S+$/.test(bare(x, left)))) { ch.min = min; r = ' ' + (U.core(left) === left ? '' : U.core(left)) + ' '; } }
     if (f.effort) { if (m = r.match(/(?:^|\D)([1-5])(?: ?(?:\/|of|van de|van|sur|out of) ?(?:the )?5)?(?!\d)/)) { ch.effort = +m[1]; r = r.replace(m[0], ' '); } else if (m = r.match(R('\\b(' + NUM[l] + ')\\b')) || 0) { const n = VAL[m[1].toLowerCase()]; if (n && n <= 5 && !/^(?:a|an)$/.test(m[1])) { ch.effort = n; r = r.replace(m[0], ' '); } } }
     if (f.xp && (m = r.match(/(\d{1,3})/))) { ch.xp = +m[1]; r = r.replace(m[0], ' '); }
@@ -76,6 +78,18 @@ window.Edit = (() => {
     const x = X[l], raw = clean(text), t0 = clean(raw.replace(x.polite, '')); let t = t0, m; if (!t) return null;
     if (l === 'en') t = t.replace(/'s(?=\s+(?:due|deadline|date|effort|difficulty|area|category|name|title|timer|length|type)\b)/gi, '');
     const hyphen = /^\p{L}+-(?:la|le|les)\s/iu.test(t); if (l === 'fr') t = t.replace(/^([\p{L}]+)-(la|le|les|l'|ça)(?=\s|$)/iu, '$1 $2').replace(/^(mets|remets|passe)-(la|le)-/i, '$1 $2 ');
+    /* "Zalto is done", "I finished Zalto", "Zalto to Friday", or just "Zalto" */
+    const cd = inside(t); if (cd) {
+      const to = { ref: 'code', code: cd, firm: true }, o = clean(t.replace(R('\\b' + cd + "(?:'s)?\\b"), ' ').replace(x.quests, ' ')); if (!bare(x, o)) return { op: 'ask', to };
+      const back = P.when(o, today, true), w = bare(x, back.rest.replace(R("\\b(?:i|we|have|i've|has|just|already|been|is|was|it|with|ik|heb|ben|net|al|werd|je|j'ai|ai|viens|est|était|avec|déjà|juste)\\b|j'", 'giu'), ' '));
+      if (R('^(?:' + { en: 'done|finished|complete|completed|did|ready|succeeded|passed', nl: 'klaar|gedaan|af|afgewerkt|voltooid|gelukt|afgemaakt|gehaald', fr: 'fini|finie|terminé|terminée|fait|faite|accompli|accomplie|réussi|réussie' }[l] + ')$').test(w)) return { op: 'finish', to, on: back.date && back.date <= today ? back.date : null };
+      if (R('^(?:' + x.w.failed + '|fail|échoué|raté)$').test(w)) return { op: 'fail', to };
+      if (R('^(?:' + { en: 'show|open|find|what|which|see|where', nl: 'toon|open|zoek|wat|welke|waar', fr: 'montre|ouvre|trouve|quoi|quelle' }[l] + ')\\b').test(o)) return { op: 'ask', to };
+      if (!x.verb.test(t)) { const v = values(x, l, t, P, today, {}); if (v.any && target(x, v.rest).ref === 'code') return { op: 'change', to, ch: v.ch }; }
+    }
+    /* "I want to do this 10 days from now" */
+    if (m = t.match(R('^(?:do|doe|doen|fais|fait|faire|finish|schedule|plan|start|get) (.+)$'))) { const v = values(x, l, l === 'nl' ? m[1].replace(R('\\s+(?:doen|in|inplannen|plannen)$'), '') : m[1], P, today, {}), to = v.ch.due && target(x, v.rest); if (to && /^(?:it|last|all|code)$/.test(to.ref) && clean(v.rest)) return { op: 'change', to: to.ref === 'it' ? { ref: 'here' } : to, ch: { due: v.ch.due } }; }
+    if (l === 'nl' && (m = t.match(R('^(het|dit|dat|deze|die) (.+?)(?: doen)?$')))) { const v = values(x, l, m[2], P, today, {}); if (v.ch.due && !v.left) return { op: 'change', to: { ref: 'here' }, ch: { due: v.ch.due } }; }
     /* "no, tomorrow" and "that should be Friday" */
     if ((m = raw.match(x.fix)) && !x.verb.test(t)) { const v = values(x, l, clean(raw.slice(m[0].length)), P, today, {}); if (v.any && !v.left) return { op: 'change', to: { ref: 'last', firm: true }, ch: v.ch }; }
     if (!x.verb.test(t) && !/\?$/.test(text.trim())) { const v = values(x, l, t, P, today, {}); if (v.any && !v.left && ('due' in v.ch || v.ch.shift || v.ch.effortBy)) return { op: 'change', to: { ref: 'here', firm: false }, ch: v.ch }; }
@@ -117,7 +131,7 @@ window.Edit = (() => {
     if (!best) { const v = values(x, l, drop(rest), P, today, F); if (v.any) best = { v, a: v.rest }; }
     if (!best) {
       const s = is('change') && body.match(split); if (s) { const to = target(x, s[1]); if (to.ref !== 'none' && clean(s[2]).length > 2) return { op: 'change', to, ch: { title: clean(s[2]) }, loose: !to.firm }; }
-      const to = target(x, drop(rest)); if (later && to.ref !== 'none') return { op: 'change', to, ch: { shift: ['d', 1] }, loose: !to.firm }; return (is('change') || is('move')) && to.firm && to.ref !== 'name' ? { op: 'ask', to } : null;
+      const to = target(x, drop(rest)); if (later && to.ref !== 'none') return { op: 'change', to, ch: { shift: ['d', 1] }, loose: !to.firm }; return (is('change') || is('move') || to.ref === 'code') && to.firm && to.ref !== 'name' ? { op: 'ask', to } : null;
     }
     const to = target(x, best.a), ch = best.v.ch, only = Object.keys(ch); if (to.ref === 'none' && !marked && !is('change') && !moves) return null; if ((is('set') || is('add')) && !to.firm && !marked && only.every(k => k === 'due' || k === 'month' || k === 'min')) { if (!(to.ref === 'name' && /^zet|^put|^mets|^mett/.test(verb) && 'due' in ch)) return null; return { op: 'change', to, ch, loose: true, strict: true }; }
     return { op: 'change', to: to.ref === 'none' ? { ref: 'last', firm: marked } : to, ch, loose: !to.firm && !marked };
@@ -136,5 +150,5 @@ window.Edit = (() => {
   };
   /* a slip in here may never stop someone from adding a quest */
   const safe = (...a) => { try { return parse(...a); } catch (e) { console.warn('edit:', e); return null; } };
-  return { parse: safe, and: l => X[l].and, clauses, pick, SAY, dur };
+  return { parse: safe, use(l) { codes = l; }, and: l => X[l].and, clauses, pick, SAY, dur };
 })();

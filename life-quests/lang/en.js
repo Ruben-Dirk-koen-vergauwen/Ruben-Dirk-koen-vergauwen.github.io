@@ -13,6 +13,15 @@
     eat(new RegExp('\\b' + pre + '(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?' + mre + '(?:,?\\s+(\\d{4}))?\\b', 'i'), m => fit(monthOf(m[2]), +m[1], +m[3]));
     eat(new RegExp('\\b' + pre + mre + '\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?\\b(?!\\s*(?:km|k|pages|min|hours|euros?|books))', 'i'), m => fit(monthOf(m[1]), +m[2], +m[3]));
     eat(/\b(?:by|before|on|due|until)?\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/i, m => { const us = /^en-US/.test(navigator.language || ''); let d = +m[1], mo = +m[2]; if (us && d <= 12 || mo > 12) [d, mo] = [mo, d]; if (!m[3] && !/by|before|on|due|until/i.test(m[0]) && d < 5 && mo < 6) return null; return fit(mo - 1, d, m[3] ? +(m[3].length === 2 ? '20' + m[3] : m[3]) : 0); });
+    /* "10 days from now", "two weeks from Friday", "in a week and a half" */
+    const C = D0.COUNT.en, cnt = '(?:about |around |exactly |another |the next )?(' + C.re + ')', unit = "\\s+(?:more\\s+)?(day|week|month|year|fortnight)s?'?", dayNo = w => DAY.indexOf(w.toLowerCase()), un = (u, n) => u[0].toLowerCase() === 'f' ? ['w', 2 * n] : [u[0].toLowerCase(), n];
+    if (!past) {
+      eat(new RegExp('\\b(?:in |by |on |for |due |within )?' + cnt + unit + '\\s+(?:from|after|starting(?: from)?)\\s+(?:(now|today|tonight)|(tomorrow)|(?:this |next |the coming )?(' + DAY.join('|') + ')|the (day after tomorrow))\\b', 'i'), m => { const [u, n] = un(m[2], C.num(m[1])), b = m[4] ? add(today, 1) : m[6] ? add(today, 2) : m[5] ? add(today, (dayNo(m[5]) - D(today).getDay() + 7) % 7 || 7) : today; return D0.later(b, n, u); });
+      eat(new RegExp('\\b(?:in|within|after)\\s+(?:a|one)\\s+(week|month|year) and a half\\b', 'i'), m => m[1][0].toLowerCase() === 'w' ? add(today, 11) : D0.later(today, m[1][0].toLowerCase() === 'm' ? 45 : 18, m[1][0].toLowerCase() === 'm' ? 'd' : 'm')); eat(/\b(?:in|within) (?:half a|a half) year\b/i, () => D0.later(today, 6, 'm'));
+      eat(new RegExp('\\b(?:in|within)\\s+' + cnt + unit + "(?:\\s+time)?\\b(?!\\s+(?:of|a|per)\\b)", 'i'), m => { const [u, n] = un(m[2], C.num(m[1])); return D0.later(today, n, u); });
+      eat(new RegExp('\\b' + cnt + unit + '\\s+(?:hence|ahead|out)\\b', 'i'), m => { const [u, n] = un(m[2], C.num(m[1])); return D0.later(today, n, u); });
+      eat(new RegExp('\\ba week (?:from |on )?(' + DAY.join('|') + ')\\b|\\b(' + DAY.join('|') + ') week\\b', 'i'), m => add(today, ((dayNo(m[1] || m[2]) - D(today).getDay() + 7) % 7 || 7) + 7)); eat(/\ba week (?:from )?tomorrow\b|\btomorrow week\b/i, () => add(today, 8));
+    }
     eat(/\b(?:by |before |for |until )?(?:the )?day after tomorrow\b/i, () => add(today, 2)); eat(/\b(?:by |before |for |until )?(?:tomorrow|tmrw|tmr|tomorow|tommorow|tommorrow)(?: (?:morning|afternoon|evening|night))?\b/i, () => add(today, 1));
     eat(/\b(?:the )?day before yesterday\b/i, () => add(today, -2)); eat(/\b(?:yesterday(?: (?:morning|afternoon|evening|night))?|last night)\b/i, () => add(today, -1));
     eat(/\b(?:by |before |for )?(?:today|tonight|this (?:morning|afternoon|evening)|(?:the )?end of (?:the )?day)\b/i, () => today);
