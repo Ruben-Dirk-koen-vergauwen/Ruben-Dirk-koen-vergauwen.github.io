@@ -1,0 +1,6 @@
+model-multi.onnx and pieces.json come from sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2,
+in the int8 ONNX conversion by Xenova (revision 2c4055b12046f11709e9df2c122e59ffbdc2f900).
+Licence: Apache License 2.0. Copyright the Sentence-Transformers authors (Nils Reimers, Iryna Gurevych) and the authors of MiniLM (Microsoft).
+
+CHANGED for this app: the vocabulary and the matching embedding rows were reduced from 250,002 to 44,416 word pieces
+(those used by English, Dutch and French). The rest of the network is unmodified. See tools/trim_model.py.
